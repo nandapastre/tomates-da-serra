@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#7E1B13">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icone-192.png">
+<link rel="apple-touch-icon" href="img/icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tomates">
+<title>Pedidos · Tomates da Serra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Mono:wght@500&family=DM+Sans:wght@400;600;700&family=Fraunces:opsz,wght@9..144,800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --vermelho:#A3241A; --vermelho-esc:#7E1B13; --creme:#F7F2E8; --papel:#FFFDF8;
+    --verde:#3F6B3A; --verde-claro:#E4EEDD; --texto:#2B1A17; --cinza:#6B5E58; --linha:#E6DCCB;
+    --ambar:#8A5A00; --ambar-claro:#FFF1D6; --raio:14px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--creme);color:var(--texto);font:17px/1.45 "DM Sans",system-ui,sans-serif}
+  button{cursor:pointer;touch-action:manipulation}
+  button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #E9A23B;outline-offset:2px}
+  [hidden]{display:none!important}
+
+  /* ---------- Topo ---------- */
+  .marca-faixa{color:var(--creme);text-align:center;padding:12px 16px 8px;
+    background:linear-gradient(rgba(126,27,19,.86),rgba(126,27,19,.93)),url(img/banner.jpg) center/cover}
+  .marca{display:inline-flex;flex-direction:column;align-items:center}
+  .marca svg{display:block}
+  .marca b{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:30px;line-height:1;margin-top:2px}
+  .marca span{font-family:"DM Mono",monospace;font-size:11px;letter-spacing:6px;text-transform:uppercase;margin-top:4px;padding-left:6px}
+  .barra{position:sticky;top:0;z-index:10;background:var(--vermelho-esc);box-shadow:0 2px 10px rgba(43,26,23,.18)}
+  nav{display:flex;max-width:620px;margin:0 auto}
+  nav button{flex:1;background:none;border:0;color:#F3DCD6;font:700 15px "DM Sans";padding:13px 2px 11px;border-bottom:4px solid transparent;min-height:50px}
+  nav button.ativo{color:#fff;border-bottom-color:var(--creme)}
+  .conexao{font-size:14px;font-weight:700;text-align:center;padding:7px 12px;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+  .conexao.offline{background:var(--ambar-claro);color:var(--ambar)}
+  .conexao.enviando{background:var(--verde-claro);color:var(--verde)}
+  .conexao.erro{background:#F9E1DE;color:var(--vermelho-esc)}
+  .conexao button{border:2px solid currentColor;background:none;color:inherit;font:700 13px "DM Sans";border-radius:99px;padding:3px 12px;min-height:32px}
+
+  main{max-width:620px;margin:0 auto;padding:18px 16px 140px}
+  h2{font-family:Anton,sans-serif;font-weight:400;font-size:26px;color:var(--vermelho);margin:0 0 12px;text-transform:uppercase;letter-spacing:.3px}
+  label,.rotulo{display:block;font-weight:700;margin:18px 0 6px}
+  label small,.rotulo small{font-weight:400;color:var(--cinza)}
+  input,textarea,select{width:100%;font:inherit;padding:13px 14px;border:2px solid var(--linha);border-radius:12px;background:var(--papel);color:var(--texto);min-height:52px}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--vermelho)}
+  textarea{min-height:64px;resize:vertical}
+  .ajuda{font-size:14px;color:var(--cinza);margin-top:6px}
+
+  /* opções em botões */
+  .opcoes{display:flex;gap:8px;flex-wrap:wrap}
+  .opcoes button{flex:1 1 0;min-width:72px;min-height:52px;font:700 16px "DM Sans";border:2px solid var(--linha);background:var(--papel);color:var(--texto);border-radius:12px;padding:6px 8px}
+  .opcoes button.sel{background:var(--vermelho);border-color:var(--vermelho);color:#fff}
+  .opcoes.pagamento button.sel[data-valor]:not([data-valor="Não"]){background:var(--verde);border-color:var(--verde)}
+
+  .produtos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .produtos button{padding:0;border:3px solid var(--linha);border-radius:var(--raio);background:var(--papel);overflow:hidden;font:700 16px "DM Sans";color:var(--texto);text-align:center}
+  .produtos img{display:block;width:100%;aspect-ratio:26/19;object-fit:cover;background:var(--linha)}
+  .produtos span{display:block;padding:8px 6px 2px}
+  .produtos small{display:block;font-weight:400;color:var(--cinza);font-size:13px;line-height:1.25;padding:0 4px 8px}
+  .produtos button.sel{border-color:var(--vermelho);box-shadow:0 0 0 2px var(--vermelho)}
+  .produtos button.sel span{color:var(--vermelho)}
+
+  .busca{position:relative}
+  .sugestoes{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:2px solid var(--linha);border-radius:12px;box-shadow:0 10px 24px rgba(43,26,23,.15);z-index:6;overflow:hidden}
+  .sugestoes button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--linha);padding:12px 14px;font:600 16px "DM Sans";color:var(--texto);min-height:52px}
+  .sugestoes button:last-child{border-bottom:0}
+  .sugestoes small{display:block;font-weight:400;color:var(--cinza);font-size:14px}
+  .cliente-ok{margin-top:8px;font-size:14px;font-weight:700;color:var(--verde)}
+
+  .contador{display:flex;align-items:center;gap:10px}
+  .contador .redondo{width:58px;height:58px;border-radius:50%;border:0;background:var(--vermelho);color:#fff;font:700 30px "DM Sans";flex:none}
+  .contador .valor{flex:1;text-align:center}
+  .contador input{font-family:Anton,sans-serif;font-size:40px;color:var(--vermelho);text-align:center;padding:2px;min-height:62px;background:transparent;border-color:transparent}
+  .contador input:focus{background:var(--papel);border-color:var(--vermelho)}
+  .contador .unidade{display:block;font:600 14px "DM Sans";color:var(--cinza)}
+  .atalhos{display:flex;gap:8px;justify-content:center;margin-top:8px}
+  .atalhos button{min-height:44px;min-width:64px;border-radius:99px;border:2px solid var(--linha);background:var(--papel);font:700 15px "DM Sans";color:var(--texto)}
+  input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+  input[type=number]{-moz-appearance:textfield}
+
+  .estoque{border-radius:12px;padding:11px 14px;margin-top:10px;font-weight:600;font-size:15px}
+  .estoque.ok{background:var(--verde-claro);color:var(--verde)}
+  .estoque.alerta{background:#F9E1DE;color:var(--vermelho-esc)}
+  .estoque.neutro{background:var(--papel);border:2px dashed var(--linha);color:var(--cinza)}
+  .estoque a{color:inherit}
+
+  .taxa{display:flex;gap:8px;align-items:stretch}
+  .taxa .moeda{display:flex;align-items:center;font-weight:700;color:var(--cinza);padding:0 4px}
+  .taxa input{max-width:140px;font-weight:700}
+  .selo{display:inline-block;background:var(--verde-claro);color:var(--verde);font-weight:700;font-size:14px;padding:5px 12px;border-radius:99px}
+
+  /* resumo do pedido (lado direito no tablet) */
+  .resumo-pedido{background:var(--papel);border:2px solid var(--linha);border-radius:var(--raio);padding:16px}
+  .resumo-pedido h3{margin:0 0 8px;font-family:Anton,sans-serif;font-weight:400;font-size:20px;color:var(--vermelho);text-transform:uppercase}
+  .linhas{margin:0;padding:0;list-style:none;font-size:15px}
+  .linhas li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--linha)}
+  .linhas li span:first-child{color:var(--cinza)}
+  .total-grande{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px}
+  .total-grande strong{font-family:Anton,sans-serif;font-weight:400;font-size:36px;color:var(--vermelho)}
+  .principal{width:100%;min-height:60px;margin-top:14px;border:0;border-radius:var(--raio);background:var(--verde);color:#fff;font:700 19px "DM Sans"}
+  .principal:disabled{opacity:.6}
+  .barra-salvar{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--papel);border-top:2px solid var(--linha);box-shadow:0 -6px 18px rgba(43,26,23,.10);
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+  .barra-salvar .dentro{max-width:620px;margin:0 auto;display:flex;align-items:center;gap:12px}
+  .barra-salvar .total small{display:block;font-size:13px;color:var(--cinza);font-weight:600}
+  .barra-salvar .total b{font-family:Anton,sans-serif;font-weight:400;font-size:28px;color:var(--vermelho);line-height:1.1}
+  .barra-salvar .principal{margin:0;flex:1;min-height:56px}
+  .so-tablet{display:none}
+
+  /* avisos */
+  .aviso{position:fixed;left:16px;right:16px;bottom:96px;max-width:520px;margin:0 auto;padding:14px 16px;border-radius:var(--raio);color:#fff;font-weight:700;z-index:30;
+    display:flex;align-items:center;gap:12px;justify-content:space-between;box-shadow:0 8px 24px rgba(43,26,23,.25)}
+  .aviso.ok{background:var(--verde)} .aviso.erro{background:var(--vermelho-esc)} .aviso.info{background:#4A3A34}
+  .aviso button{flex:none;background:#fff;color:var(--texto);border:0;border-radius:99px;font:700 15px "DM Sans";padding:8px 16px;min-height:40px}
+
+  /* lista */
+  .procura{margin-top:10px}
+  .filtros{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-top:10px;scrollbar-width:none}
+  .filtros button{flex:none;min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--linha);background:var(--papel);font:700 15px "DM Sans";color:var(--texto)}
+  .filtros button.sel{background:var(--texto);border-color:var(--texto);color:#fff}
+  .filtros button b{font-weight:700;opacity:.7;margin-left:4px}
+  .numeros3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+  .numeros3 div{background:var(--papel);border:2px solid var(--linha);border-radius:12px;padding:10px 6px;text-align:center;font-size:13px;color:var(--cinza);line-height:1.25}
+  .numeros3 b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:26px;color:var(--vermelho);line-height:1.2}
+  .grade-cards{display:grid;grid-template-columns:1fr;gap:12px;align-items:start}
+  .card{background:var(--papel);border:2px solid var(--linha);border-radius:var(--raio);padding:14px}
+  .card.entregue{border-color:#B9D1AE;background:#F4F8F1}
+  .card.cancelado{opacity:.6}
+  .card .topo{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .card h3{margin:0;font-size:19px;line-height:1.25}
+  .card .qtd{font-family:Anton,sans-serif;font-size:22px;color:var(--vermelho);white-space:nowrap}
+  .card p{margin:5px 0 0;color:var(--cinza);font-size:15px}
+  .card .valor{color:var(--texto);font-weight:700}
+  .etiquetas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .etiquetas span{font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--creme);color:var(--texto)}
+  .etiquetas .bom{background:var(--verde-claro);color:var(--verde)}
+  .etiquetas .espera{background:var(--ambar-claro);color:var(--ambar)}
+  .acao-grande{width:100%;min-height:50px;margin-top:12px;border-radius:12px;border:2px solid var(--linha);background:#fff;font:700 16px "DM Sans";color:var(--texto)}
+  .acao-grande.feito{background:var(--verde);border-color:var(--verde);color:#fff}
+  .receber{margin-top:10px;font-size:14px;font-weight:700;color:var(--vermelho-esc)}
+  .receber .opcoes{margin-top:6px}
+  .receber .opcoes button{min-height:46px;font-size:15px}
+  .pago-linha{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;background:var(--verde-claro);color:var(--verde);border-radius:12px;padding:6px 6px 6px 14px;font-weight:700;font-size:15px}
+  .pago-linha button{background:none;border:0;color:var(--verde);font:600 14px "DM Sans";text-decoration:underline;min-height:40px;padding:0 10px}
+  .secundarias{display:flex;gap:8px;margin-top:10px}
+  .secundarias button,.secundarias a{flex:1;min-height:44px;border-radius:10px;border:2px solid var(--linha);background:#fff;font:700 15px "DM Sans";color:var(--texto);text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px}
+  .vazio,.carregando{text-align:center;color:var(--cinza);padding:30px 10px}
+  .mais{display:block;margin:10px auto 0;background:none;border:0;color:var(--cinza);font:600 15px "DM Sans";text-decoration:underline;padding:10px;min-height:44px}
+
+  /* colheitas */
+  .nova{background:var(--papel);border:2px dashed var(--vermelho);border-radius:var(--raio);padding:14px;margin-bottom:16px}
+  .nova h3{margin:0;color:var(--vermelho)}
+  .caixas{display:flex;align-items:center;gap:10px;margin-top:10px}
+  .caixas .redondo{width:52px;height:52px;border-radius:50%;border:0;background:var(--vermelho);color:#fff;font:700 26px "DM Sans";flex:none}
+  .caixas .valor{flex:1;text-align:center;font-weight:700}
+  .caixas input{font-family:Anton,sans-serif;font-size:30px;color:var(--vermelho);text-align:center;padding:2px;min-height:52px;width:90px;background:transparent;border-color:transparent}
+  .caixas input:focus{background:var(--papel);border-color:var(--vermelho)}
+  .colheita .numeros{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px;text-align:center;font-size:13px;color:var(--cinza)}
+  .colheita .numeros b{display:block;font-size:20px;color:var(--texto)}
+  .colheita .sobra{margin-top:12px;text-align:center;border-radius:12px;padding:10px;background:var(--verde-claro);color:var(--verde);font-weight:700}
+  .colheita .sobra b{font-family:Anton,sans-serif;font-weight:400;font-size:34px;display:block;line-height:1.1}
+  .colheita .sobra.alerta{background:#F9E1DE;color:var(--vermelho-esc)}
+
+  /* relatórios */
+  .seletor{display:flex;gap:6px;margin-bottom:10px}
+  .seletor button{flex:1;min-height:48px;font:700 15px "DM Sans";border:2px solid var(--linha);background:var(--papel);color:var(--texto);border-radius:10px}
+  .seletor button.sel{background:var(--vermelho);border-color:var(--vermelho);color:#fff}
+  .periodo{display:flex;align-items:center;gap:8px;margin:6px 0 16px}
+  .periodo button{width:48px;height:48px;border-radius:50%;border:2px solid var(--linha);background:#fff;font:700 22px "DM Sans";color:var(--vermelho);flex:none}
+  .periodo strong{flex:1;text-align:center;font-size:17px}
+  .rel h3{font-family:Anton,sans-serif;font-weight:400;font-size:20px;color:var(--vermelho);text-transform:uppercase;margin:22px 0 8px}
+  .rel .destaque{background:var(--vermelho);color:var(--creme);border-radius:var(--raio);padding:16px;text-align:center}
+  .rel .destaque b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:44px;line-height:1.1}
+  .grade{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  .grade div{background:var(--papel);border:2px solid var(--linha);border-radius:12px;padding:10px 4px;text-align:center;font-size:13px;color:var(--cinza)}
+  .grade b{display:block;font-size:19px;color:var(--texto)}
+  .tabela{width:100%;border-collapse:collapse;background:var(--papel);border-radius:12px;overflow:hidden;font-size:15px}
+  .tabela th,.tabela td{padding:10px 8px;border-bottom:1px solid var(--linha);text-align:right}
+  .tabela th:first-child,.tabela td:first-child{text-align:left}
+  .tabela th{font-size:12px;text-transform:uppercase;color:var(--cinza);background:var(--creme)}
+  .tabela tr.total td{font-weight:700;border-bottom:0}
+  .rel-acoes{display:flex;gap:8px;margin-top:22px}
+  .rel-acoes button{flex:1;min-height:54px;border-radius:12px;border:0;font:700 16px "DM Sans";color:#fff;background:var(--verde)}
+  .rel-acoes button.sec{background:#fff;color:var(--texto);border:2px solid var(--linha)}
+
+  /* janela de edição */
+  .modal{position:fixed;inset:0;background:rgba(43,26,23,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+  .modal .folha{background:var(--creme);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
+  .modal .cabeca{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .modal .fechar{background:none;border:0;font:700 30px "DM Sans";color:var(--cinza);width:48px;height:48px;flex:none}
+  .perigo-zona{margin-top:22px;padding-top:14px;border-top:2px dashed var(--linha)}
+  .botao-perigo{width:100%;min-height:50px;border-radius:12px;border:2px solid var(--vermelho);background:#fff;color:var(--vermelho);font:700 16px "DM Sans"}
+  .botao-perigo.confirmar{background:var(--vermelho);color:#fff}
+
+  /* PIN (só na versão do GitHub) */
+  .pin{position:fixed;inset:0;z-index:40;background:var(--creme);display:flex;align-items:center;justify-content:center;padding:20px}
+  .pin .caixa{max-width:380px;width:100%;text-align:center}
+  .pin input{text-align:center;font-size:26px;letter-spacing:6px;margin-top:10px}
+
+  /* ---------- Tablet e telas maiores ---------- */
+  @media (min-width:640px){
+    .grade-cards{grid-template-columns:repeat(2,1fr)}
+    .modal{align-items:center;padding:20px}
+    .modal .folha{border-radius:18px;max-height:88vh}
+  }
+  @media (min-width:760px){
+    main{max-width:1180px;padding:22px 24px 60px}
+    .marca-faixa{display:none}
+    .barra{display:flex;align-items:center;gap:16px;padding:0 24px;flex-wrap:wrap;
+      background:linear-gradient(rgba(126,27,19,.90),rgba(126,27,19,.95)),url(img/banner.jpg) center/cover}
+    .barra .marca-mini{display:flex}
+    .barra nav{margin:0 0 0 auto;max-width:none;flex:none}
+    .barra nav button{flex:none;padding:18px 18px 14px;font-size:16px}
+    .barra .conexao{flex-basis:calc(100% + 48px);margin:0 -24px;border-radius:0}
+    .novo-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+    .so-tablet{display:block}
+    .resumo-pedido.so-tablet{position:sticky;top:84px}
+    .barra-salvar{display:none}
+    .aviso{bottom:24px}
+    .tela-lista-topo{display:grid;grid-template-columns:240px 1fr;gap:12px;align-items:end}
+    .tela-lista-topo label{margin-top:0}
+    .procura{margin-top:0!important}
+    .colheitas-grid{display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start}
+    .colheitas-grid .nova{position:sticky;top:84px;margin:0}
+    .rel-grid{max-width:760px}
+  }
+  @media (min-width:1100px){
+    .grade-cards{grid-template-columns:repeat(3,1fr)}
+    .colheitas-grid .grade-cards{grid-template-columns:repeat(2,1fr)}
+    .novo-grid{grid-template-columns:minmax(0,1fr) 360px}
+    .novo-grid .form{columns:auto}
+  }
+  .marca-mini{display:none;align-items:center;gap:10px;color:var(--creme);padding:8px 0}
+  .marca-mini b{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:24px;line-height:1}
+  .marca-mini span{font-family:"DM Mono",monospace;font-size:10px;letter-spacing:4px;text-transform:uppercase;display:block;margin-top:2px}
+
+  @media print{
+    .marca-faixa,.barra,.seletor,.periodo button,.rel-acoes,.aviso,.barra-salvar,#tela-novo,#tela-lista,#tela-colheitas,.mais{display:none!important}
+    body{background:#fff} main{padding:0;max-width:none} #tela-relatorio{display:block!important}
+    .periodo strong{text-align:left;font-size:20px}
+    .card,.grade div,.tabela{break-inside:avoid}
+  }
+  @media (prefers-reduced-motion:no-preference){
+    .aviso{animation:sobe .18s ease-out}
+    @keyframes sobe{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+  }
+</style>
+</head>
+<body>
+<div class="marca-faixa">
+  <div class="marca" aria-label="Tomates da Serra">
+    <svg aria-hidden="true" width="90" height="20" viewBox="0 0 360 80"><polygon points="0,80 62,34 102,54 152,10 204,50 254,24 304,50 360,80" fill="#9CC089"/><polygon points="24,80 92,42 132,60 182,22 234,58 282,38 338,80" fill="#E4EEDD"/></svg>
+    <b>Tomates</b>
+    <span>da Serra</span>
+  </div>
+</div>
+<div class="barra">
+  <div class="marca-mini" aria-hidden="true">
+    <svg width="54" height="12" viewBox="0 0 360 80"><polygon points="0,80 62,34 102,54 152,10 204,50 254,24 304,50 360,80" fill="#9CC089"/><polygon points="24,80 92,42 132,60 182,22 234,58 282,38 338,80" fill="#E4EEDD"/></svg>
+    <div><b>Tomates</b><span>da Serra</span></div>
+  </div>
+  <nav aria-label="Telas do app">
+    <button id="aba-novo" class="ativo" onclick="mostrar('novo')">+ Pedido</button>
+    <button id="aba-lista" onclick="mostrar('lista')">Pedidos</button>
+    <button id="aba-colheitas" onclick="mostrar('colheitas')">Colheitas</button>
+    <button id="aba-relatorio" onclick="mostrar('relatorio')">Relatórios</button>
+  </nav>
+  <div class="conexao" id="conexao" role="status" aria-live="polite" hidden></div>
+</div>
+
+<main>
+  <!-- NOVO PEDIDO -->
+  <section id="tela-novo">
+    <div class="novo-grid">
+      <div class="form">
+        <h2>Novo pedido</h2>
+
+        <label for="colheita" style="margin-top:0">Colheita</label>
+        <select id="colheita" onchange="atualizarTotal()"></select>
+        <div id="estoque-novo" class="estoque neutro">Carregando…</div>
+
+        <label for="cliente">Cliente <small>(digite o nome ou o telefone para buscar)</small></label>
+        <div class="busca">
+          <input id="cliente" autocomplete="off" placeholder="Ex.: Maria do Centro" oninput="buscarCliente()" onblur="setTimeout(fecharSugestoes,200)">
+          <div class="sugestoes" id="sugestoes" hidden></div>
+        </div>
+        <div class="cliente-ok" id="cliente-ok" hidden>✓ Cliente já cadastrado: dados preenchidos</div>
+
+        <label for="telefone">Telefone <small>(opcional)</small></label>
+        <input id="telefone" type="tel" inputmode="tel" autocomplete="off" placeholder="(34) 9 0000-0000">
+
+        <span class="rotulo">O que vai levar?</span>
+        <div class="produtos" id="produtos">
+          <button type="button" class="sel" data-valor="Bandeja" aria-pressed="true"><img src="img/bandeja.jpg" alt=""><span>Bandeja</span><small id="info-bandeja">&nbsp;</small></button>
+          <button type="button" data-valor="Granel" aria-pressed="false"><img src="img/granel.jpg" alt=""><span>A granel</span><small id="info-granel">&nbsp;</small></button>
+          <button type="button" data-valor="Caixa" aria-pressed="false"><img src="img/caixa.jpg" alt=""><span>Caixa</span><small id="info-caixa">&nbsp;</small></button>
+        </div>
+
+        <label for="qtd" id="rotulo-qtd">Quantas bandejas?</label>
+        <div class="contador">
+          <button type="button" class="redondo" aria-label="Diminuir" onclick="mudarQtd(-1)">−</button>
+          <div class="valor">
+            <input id="qtd" type="number" inputmode="decimal" min="0" value="1" oninput="qtdDigitada()" onblur="mostrarQtd()" onfocus="this.select()">
+            <span class="unidade" id="qtd-unidade">bandeja</span>
+          </div>
+          <button type="button" class="redondo" aria-label="Aumentar" onclick="mudarQtd(1)">+</button>
+        </div>
+        <div class="atalhos" id="atalhos">
+          <button type="button" onclick="mudarQtd(5)">+5</button>
+          <button type="button" onclick="mudarQtd(10)">+10</button>
+        </div>
+
+        <span class="rotulo">Entrega ou retirada?</span>
+        <div class="opcoes" data-campo="tipo">
+          <button type="button" class="sel" data-valor="Entrega">Entrega</button>
+          <button type="button" data-valor="Retirada">Retirada</button>
+        </div>
+
+        <div id="bloco-endereco">
+          <label for="endereco">Endereço ou bairro</label>
+          <input id="endereco" autocomplete="off" placeholder="Rua, número, bairro">
+          <div id="bloco-taxa">
+            <label for="taxa">Taxa de entrega <small id="taxa-ajuda">(até R$ 10)</small></label>
+            <div class="taxa"><span class="moeda">R$</span><input id="taxa" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0,00" oninput="atualizarTotal()"></div>
+          </div>
+          <div id="bloco-gratis" hidden style="margin-top:12px"><span class="selo">Entrega grátis neste pedido</span></div>
+        </div>
+
+        <span class="rotulo">Pagamento</span>
+        <div class="opcoes pagamento" data-campo="pagamento">
+          <button type="button" class="sel" data-valor="Não">Ainda não</button>
+          <button type="button" data-valor="Pix">Pix</button>
+          <button type="button" data-valor="Dinheiro">Dinheiro</button>
+          <button type="button" data-valor="Cartão">Cartão</button>
+        </div>
+        <div class="ajuda">Se já pagou, toque em como pagou. Dá para marcar depois, na lista.</div>
+
+        <label for="obs">Observação <small>(opcional)</small></label>
+        <textarea id="obs" placeholder="Ex.: entregar depois das 17h"></textarea>
+      </div>
+
+      <aside class="resumo-pedido so-tablet" aria-label="Resumo do pedido">
+        <h3>Resumo</h3>
+        <ul class="linhas" id="resumo-linhas"></ul>
+        <div class="total-grande"><span>Total</span><strong id="total-lado">R$ 0,00</strong></div>
+        <button class="principal" id="salvar-lado" onclick="salvar()">Salvar pedido</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- LISTA -->
+  <section id="tela-lista" hidden>
+    <h2>Pedidos</h2>
+    <div class="tela-lista-topo">
+      <div>
+        <label for="filtro" style="margin-top:0">Colheita</label>
+        <select id="filtro" onchange="desenharLista()"></select>
+      </div>
+      <div>
+        <label for="procura" class="so-tablet" style="margin-top:0">Buscar</label>
+        <input id="procura" type="search" placeholder="Buscar cliente ou bairro" oninput="desenharLista()" class="procura">
+      </div>
+    </div>
+    <div class="filtros" id="filtros" role="group" aria-label="Filtrar pedidos"></div>
+    <div class="numeros3">
+      <div><b id="r-pedidos">0</b>pedidos</div>
+      <div><b id="r-kg">0 kg</b>vendidos</div>
+      <div><b id="r-receber">R$ 0</b>a receber</div>
+    </div>
+    <div id="lista" class="grade-cards"><div class="carregando">Carregando…</div></div>
+    <button class="mais" id="ver-cancelados" onclick="verCancelados=!verCancelados;desenharLista()">Mostrar cancelados</button>
+  </section>
+
+  <!-- COLHEITAS -->
+  <section id="tela-colheitas" hidden>
+    <h2>Colheitas</h2>
+    <div class="colheitas-grid">
+      <div class="nova">
+        <h3>Nova colheita</h3>
+        <label for="nova-data" style="margin-top:8px">Data</label>
+        <input id="nova-data" type="date">
+        <span class="rotulo">Caixas <small>(pode deixar 0 e ajustar depois)</small></span>
+        <div class="caixas">
+          <button type="button" class="redondo" aria-label="Menos uma caixa" onclick="novaCaixas=Math.max(0,novaCaixas-1);document.getElementById('nova-caixas').value=novaCaixas">−</button>
+          <div class="valor"><input id="nova-caixas" type="number" inputmode="numeric" min="0" value="0" aria-label="Caixas" oninput="novaCaixas=Math.max(0,parseInt(this.value,10)||0)" onfocus="this.select()"> caixas</div>
+          <button type="button" class="redondo" aria-label="Mais uma caixa" onclick="novaCaixas++;document.getElementById('nova-caixas').value=novaCaixas">+</button>
+        </div>
+        <button class="principal" style="min-height:54px;font-size:18px" onclick="criarColheita()">Adicionar colheita</button>
+      </div>
+      <div>
+        <div id="lista-colheitas" class="grade-cards"><div class="carregando">Carregando…</div></div>
+        <button class="mais" id="ver-antigas" onclick="verAntigas=!verAntigas;desenharColheitas()">Mostrar colheitas antigas</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RELATÓRIOS -->
+  <section id="tela-relatorio" hidden>
+    <div class="rel-grid">
+      <h2>Relatórios</h2>
+      <div class="seletor" id="rel-tipo">
+        <button type="button" class="sel" data-valor="vendas">Vendas</button>
+        <button type="button" data-valor="producao">Produção</button>
+        <button type="button" data-valor="completo">Completo</button>
+      </div>
+      <div class="seletor" id="rel-modo">
+        <button type="button" class="sel" data-valor="semana">Semana</button>
+        <button type="button" data-valor="mes">Mês</button>
+      </div>
+      <div class="periodo">
+        <button type="button" aria-label="Período anterior" onclick="moverPeriodo(-1)">‹</button>
+        <strong id="rel-titulo"></strong>
+        <button type="button" aria-label="Próximo período" onclick="moverPeriodo(1)">›</button>
+      </div>
+      <div class="rel" id="rel"><div class="carregando">Carregando…</div></div>
+      <div class="rel-acoes">
+        <button type="button" onclick="window.print()">Imprimir ou salvar PDF</button>
+        <button type="button" class="sec" onclick="enviarRelatorio()">Enviar no WhatsApp</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- barra fixa com o total (celular) -->
+<div class="barra-salvar" id="barra-salvar">
+  <div class="dentro">
+    <div class="total"><small id="total-legenda">Total</small><b id="total">R$ 0,00</b></div>
+    <button class="principal" id="salvar" onclick="salvar()">Salvar pedido</button>
+  </div>
+</div>
+
+<!-- EDITAR PEDIDO -->
+<div class="modal" id="modal" hidden onclick="if(event.target===this)fecharEdicao()">
+  <div class="folha" role="dialog" aria-modal="true" aria-labelledby="ed-titulo">
+    <div class="cabeca">
+      <div><h2 id="ed-titulo" style="margin-bottom:2px">Editar pedido</h2><p id="ed-cliente" style="margin:0;font-weight:700"></p></div>
+      <button class="fechar" aria-label="Fechar" onclick="fecharEdicao()">×</button>
+    </div>
+
+    <span class="rotulo">Pagamento</span>
+    <div class="opcoes pagamento" id="ed-pagamento">
+      <button type="button" data-valor="Não">Ainda não</button><button type="button" data-valor="Pix">Pix</button><button type="button" data-valor="Dinheiro">Dinheiro</button><button type="button" data-valor="Cartão">Cartão</button>
+    </div>
+
+    <span class="rotulo">Produto</span>
+    <div class="seletor" id="ed-produto"><button type="button" data-valor="Bandeja">Bandeja</button><button type="button" data-valor="Granel">Granel</button><button type="button" data-valor="Caixa">Caixa</button></div>
+    <label for="ed-qtd" id="ed-rotulo-qtd">Quantidade</label>
+    <input id="ed-qtd" type="number" inputmode="decimal" min="0.5" step="0.5" oninput="previaEdicao()">
+
+    <label for="ed-colheita">Colheita</label>
+    <select id="ed-colheita"></select>
+
+    <span class="rotulo">Entrega ou retirada?</span>
+    <div class="seletor" id="ed-tipo"><button type="button" data-valor="Entrega">Entrega</button><button type="button" data-valor="Retirada">Retirada</button></div>
+    <div id="ed-bloco-endereco">
+      <label for="ed-endereco">Endereço ou bairro</label>
+      <input id="ed-endereco" autocomplete="off">
+      <div id="ed-bloco-taxa">
+        <label for="ed-taxa">Taxa de entrega <small>(até R$ <span class="taxa-max">10</span>)</small></label>
+        <div class="taxa"><span class="moeda">R$</span><input id="ed-taxa" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0,00" oninput="previaEdicao()"></div>
+      </div>
+      <div id="ed-gratis" hidden style="margin-top:12px"><span class="selo">Entrega grátis neste pedido</span></div>
+    </div>
+    <label for="ed-telefone">Telefone</label>
+    <input id="ed-telefone" type="tel" inputmode="tel">
+    <label for="ed-obs">Observação</label>
+    <textarea id="ed-obs"></textarea>
+
+    <div class="total-grande"><span>Total</span><strong id="ed-total">R$ 0,00</strong></div>
+    <button class="principal" id="ed-salvar" onclick="salvarEdicao()">Salvar alterações</button>
+
+    <div class="perigo-zona">
+      <button class="botao-perigo" id="ed-cancelar" onclick="cancelarPedido()">Cancelar este pedido</button>
+    </div>
+  </div>
+</div>
+
+<div class="aviso" id="aviso" role="status" aria-live="polite" hidden><span id="aviso-texto"></span><button id="aviso-botao" hidden></button></div>
+
+<!-- PIN (só aparece na versão do GitHub Pages) -->
+<div class="pin" id="pin" hidden>
+  <div class="caixa">
+    <div class="marca" style="color:var(--vermelho)"><b style="font-family:Fraunces,Georgia,serif;font-size:34px">Tomates</b><span style="font-family:'DM Mono',monospace;letter-spacing:6px;font-size:11px;text-transform:uppercase">da Serra</span></div>
+    <div id="pin-config" hidden>
+      <p style="margin-top:26px;font-weight:700">Este aparelho ainda não está ligado à planilha.</p>
+      <p class="ajuda">Abra aqui o link de configuração que a Nanda mandou. Depois, é só digitar o PIN.</p>
+    </div>
+    <div id="pin-form">
+    <label for="pin-campo" style="margin-top:26px">Digite o PIN do app</label>
+    <input id="pin-campo" type="password" inputmode="numeric" autocomplete="current-password" onkeydown="if(event.key==='Enter')entrarPin()">
+    <div class="ajuda" id="pin-erro" style="color:var(--vermelho-esc);font-weight:700"></div>
+    <button class="principal" onclick="entrarPin()">Entrar</button>
+    <p class="ajuda">O PIN fica guardado neste aparelho. Só precisa digitar de novo se ele mudar.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* =========================================================
+     Guardar no aparelho e sincronizar
+     ---------------------------------------------------------
+     Toda alteração entra numa fila guardada no aparelho.
+     A tela mostra os dados da planilha + a fila aplicada por cima.
+     Quando tem internet, a fila vai inteira para a planilha.
+     ========================================================= */
+  var CHAVE = 'tomates-da-serra:';
+  var base = null;        // última cópia que veio da planilha
+  var fila = [];          // alterações ainda não enviadas
+  var dados = null;       // base + fila (o que a tela mostra)
+  var sincronizando = false, online = navigator.onLine !== false, ultimoErro = '';
+
+  function ler(k, padrao){ try { var v = localStorage.getItem(CHAVE + k); return v ? JSON.parse(v) : padrao; } catch (e) { return padrao; } }
+  function gravar(k, v){ try { localStorage.setItem(CHAVE + k, JSON.stringify(v)); } catch (e) {} }
+  function uuid(){
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c){ var r = Math.random()*16|0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+  }
+  function hojeIso(){ var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+  function copia(o){ return JSON.parse(JSON.stringify(o)); }
+
+  function noAppsScript(){ return !!(window.google && google.script && google.script.run); }
+
+  function enviar(ops, ok, falha){
+    if (noAppsScript()) {
+      google.script.run.withSuccessHandler(function(r){ ok(r); }).withFailureHandler(function(e){ falha({ rede: true, msg: e && e.message }); }).sincronizar(ops);
+      return;
+    }
+    fetch(ler('api', ''), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ pin: ler('pin', ''), ops: ops }) })
+      .then(function(r){ return r.json(); })
+      .then(function(r){
+        if (r.ok) ok(r);
+        else falha({ pin: !!r.pin, msg: r.erro });
+      })
+      .catch(function(e){ falha({ rede: true, msg: e && e.message }); });
+  }
+
+  /* --- aplica uma alteração nos dados da tela (o mesmo que a planilha vai fazer) --- */
+  function calcular(produto, qtd, cfg){
+    if (produto === 'Granel') return { peso: qtd, valor: qtd * cfg.precoKg };
+    if (produto === 'Caixa') return { peso: qtd * cfg.pesoCaixa, valor: qtd * cfg.pesoCaixa * cfg.precoKgCaixa };
+    return { peso: qtd * cfg.pesoBandeja / 1000, valor: qtd * cfg.preco };
+  }
+  function gratisPara(tipo, peso, cfg){ return tipo === 'Entrega' && peso >= cfg.minimoFrete * cfg.pesoBandeja / 1000 - 1e-9; }
+  function taxaPara(valor, tipo, peso, cfg){
+    if (tipo !== 'Entrega' || gratisPara(tipo, peso, cfg)) return 0;
+    var t = Number(String(valor == null ? '' : valor).replace(',', '.')) || 0;
+    return Math.max(0, Math.min(cfg.taxaMaxima, Math.round(t * 100) / 100));
+  }
+  function pagamentoDe(p, formaAtual){
+    if (['Pix','Dinheiro','Cartão'].indexOf(p.pagamento) >= 0) return { pago: 'Sim', forma: p.pagamento };
+    return { pago: 'Não', forma: formaAtual || '' };
+  }
+  function acharPedido(d, id){ for (var i = 0; i < d.pedidos.length; i++) if (d.pedidos[i].id === id) return d.pedidos[i]; return null; }
+
+  var APLICAR = {
+    salvarPedido: function(d, p){
+      if (acharPedido(d, p.id)) return;
+      var c = calcular(p.produto, p.qtd, d.cfg), tipo = p.tipo === 'Retirada' ? 'Retirada' : 'Entrega';
+      var taxa = taxaPara(p.taxa, tipo, c.peso, d.cfg), pag = pagamentoDe(p);
+      d.pedidos.push({ id: p.id, linha: 1e9, data: (p.criado ? p.criado.slice(0,10) : hojeIso()), cliente: p.cliente.trim(), telefone: p.telefone || '',
+        endereco: tipo === 'Entrega' ? (p.endereco || '') : '', colheita: p.colheita, produto: p.produto, qtd: p.qtd, peso: c.peso,
+        valorTomates: c.valor, taxa: taxa, valor: c.valor + taxa, tipo: tipo, status: 'Anotado', pago: pag.pago, forma: pag.forma, obs: p.obs || '' });
+      var existe = d.clientes.filter(function(x){ return x.nome.toLowerCase() === p.cliente.trim().toLowerCase(); })[0];
+      if (!existe) d.clientes.push({ nome: p.cliente.trim(), telefone: p.telefone || '', endereco: p.endereco || '' });
+    },
+    atualizarPedido: function(d, id, campo, valor){
+      var p = acharPedido(d, id); if (!p) return;
+      if (campo === 'status') p.status = valor;
+      if (campo === 'pagamento') { if (valor === 'Não') p.pago = 'Não'; else { p.pago = 'Sim'; p.forma = valor; } }
+    },
+    editarPedido: function(d, id, e){
+      var p = acharPedido(d, id); if (!p) return;
+      if (e.produto !== p.produto || Number(e.qtd) !== p.qtd) { var c = calcular(e.produto, Number(e.qtd), d.cfg); p.peso = c.peso; p.valorTomates = c.valor; }
+      p.produto = e.produto; p.qtd = Number(e.qtd); p.tipo = e.tipo; p.colheita = e.colheita;
+      p.endereco = e.tipo === 'Entrega' ? e.endereco : ''; p.telefone = e.telefone; p.obs = e.obs;
+      if (e.status) p.status = e.status;
+      p.taxa = taxaPara(e.taxa, p.tipo, p.peso, d.cfg); p.valor = p.valorTomates + p.taxa;
+      var pag = pagamentoDe(e, e.forma); p.pago = pag.pago; p.forma = pag.forma;
+    },
+    desfazerPedido: function(d, id){ d.pedidos = d.pedidos.filter(function(p){ return p.id !== id; }); },
+    salvarColheita: function(d, data, caixas){
+      var c = d.colheitas.filter(function(x){ return x.data === data; })[0];
+      if (c) c.caixas = caixas; else { d.colheitas.push({ data: data, caixas: caixas }); d.colheitas.sort(function(a,b){ return a.data < b.data ? -1 : 1; }); }
+    }
+  };
+
+  function montarVista(){
+    if (!base) { dados = null; return; }
+    var d = copia(base);
+    var pendentes = {};
+    fila.forEach(function(op){
+      try { APLICAR[op.fn].apply(null, [d].concat(op.args)); } catch (e) {}
+      if (op.fn !== 'salvarColheita') pendentes[op.fn === 'salvarPedido' ? op.args[0].id : op.args[0]] = true;
+    });
+    d.pedidos.forEach(function(p){ p.pendente = !!pendentes[p.id]; });
+    d.hoje = hojeIso();
+    dados = d;
+  }
+
+  function fazer(fn){
+    var args = Array.prototype.slice.call(arguments, 1);
+    var op = { id: uuid(), fn: fn, args: args, quando: Date.now() };
+    fila.push(op); gravar('fila', fila);
+    montarVista(); redesenhar();
+    sincronizar();
+    return op;
+  }
+
+  function sincronizar(){
+    if (sincronizando) return;
+    if (!noAppsScript() && !ler('api', '')) { pedirConfiguracao(); return; }
+    if (!noAppsScript() && !ler('pin', '')) { pedirPin(); return; }
+    sincronizando = true; mostrarConexao();
+    var lote = fila.slice();
+    enviar(lote, function(r){
+      sincronizando = false; online = true; ultimoErro = '';
+      var enviados = {};
+      lote.forEach(function(op){ enviados[op.id] = true; });
+      fila = fila.filter(function(op){ return !enviados[op.id]; });
+      gravar('fila', fila);
+      (r.resultados || []).forEach(function(res){
+        if (!res.ok) aviso('Uma alteração não foi aceita pela planilha: ' + res.erro, 'erro');
+      });
+      base = r.dados; base.recebido = Date.now(); gravar('base', base);
+      montarVista(); redesenhar(); mostrarConexao();
+      if (fila.length) setTimeout(sincronizar, 300);
+    }, function(e){
+      sincronizando = false;
+      if (e.pin) { ultimoErro = e.msg; gravar('pin', ''); pedirPin(e.msg); mostrarConexao(); return; }
+      online = false; ultimoErro = e.msg || '';
+      mostrarConexao();
+      if (!base) document.querySelectorAll('.carregando, #estoque-novo').forEach(function(el){
+        el.textContent = 'Sem internet. Abra o app uma vez com internet para baixar os pedidos e os preços.';
+      });
+    });
+  }
+
+  function mostrarConexao(){
+    var el = document.getElementById('conexao'), n = fila.length;
+    var quando = base && base.recebido ? new Date(base.recebido).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
+    var txt = '', cls = '';
+    if (sincronizando && n) { cls = 'enviando'; txt = 'Enviando ' + n + (n === 1 ? ' alteração' : ' alterações') + ' para a planilha…'; }
+    else if (!online) {
+      cls = 'offline';
+      txt = 'Sem internet' + (n ? ' · ' + n + (n === 1 ? ' alteração guardada' : ' alterações guardadas') + ' no aparelho' : '') + (quando ? ' · dados de ' + quando : '');
+    } else if (n) { cls = 'offline'; txt = n + (n === 1 ? ' alteração esperando envio' : ' alterações esperando envio'); }
+    if (!txt) { el.hidden = true; return; }
+    el.className = 'conexao ' + cls; el.hidden = false;
+    el.innerHTML = '<span>' + esc(txt) + '</span>' + (!sincronizando ? '<button type="button" onclick="sincronizar()">Tentar agora</button>' : '');
+  }
+
+  window.addEventListener('online', function(){ online = true; sincronizar(); });
+  window.addEventListener('offline', function(){ online = false; mostrarConexao(); });
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) sincronizar(); });
+  setInterval(function(){ if (!document.hidden) sincronizar(); }, 45000);
+
+  /* --- Configuração do aparelho (versão GitHub Pages) ---
+     O endereço da planilha não fica no código público: chega uma vez por um link
+     de configuração (…/#api=ENDERECO) e fica guardado no aparelho. */
+  function lerLinkConfig(){
+    var m = location.hash.match(/api=([^&]+)/);
+    if (!m) return false;
+    var url = decodeURIComponent(m[1]);
+    history.replaceState(null, '', location.pathname + location.search);
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) return false;
+    gravar('api', url);
+    return true;
+  }
+  lerLinkConfig();
+  window.addEventListener('hashchange', function(){ if (lerLinkConfig()) { document.getElementById('pin').hidden = true; sincronizar(); } });
+  function pedirConfiguracao(){
+    document.getElementById('pin').hidden = false;
+    document.getElementById('pin-form').hidden = true;
+    document.getElementById('pin-config').hidden = false;
+  }
+
+  /* --- PIN (versão GitHub Pages) --- */
+  function pedirPin(msg){
+    document.getElementById('pin').hidden = false;
+    document.getElementById('pin-form').hidden = false;
+    document.getElementById('pin-config').hidden = true;
+    document.getElementById('pin-erro').textContent = msg && msg !== 'PIN errado.' ? msg : (msg ? 'PIN errado. Tente de novo.' : '');
+    setTimeout(function(){ document.getElementById('pin-campo').focus(); }, 50);
+  }
+  function entrarPin(){
+    var v = document.getElementById('pin-campo').value.trim();
+    if (!v) return;
+    gravar('pin', v); document.getElementById('pin-campo').value = '';
+    document.getElementById('pin').hidden = true;
+    sincronizar();
+  }
+
+  /* =========================================================
+     Tela
+     ========================================================= */
+  var qtd = 1, verCancelados = false, verAntigas = false, novaCaixas = 0, filtroLista = 'todos';
+  var escolha = { produto: 'Bandeja', tipo: 'Entrega', pagamento: 'Não' };
+  var telaAtual = 'novo';
+
+  function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function num(v, casas){ return Number(v||0).toFixed(casas).replace('.', ','); }
+  function reais(v){ return 'R$ ' + num(v, 2).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function kg(v){ var t = num(v, 2).replace(/,?0+$/, ''); return (t || '0') + ' kg'; }
+  function dataBR(iso){ if(!iso) return ''; var p = iso.split('-'); return p[2] + '/' + p[1]; }
+  function diaSemana(iso){ var p = iso.split('-'); var d = new Date(p[0], p[1]-1, p[2]);
+    return ['domingo','segunda','terça','quarta','quinta','sexta','sábado'][d.getDay()]; }
+  function rotuloData(iso){ return dataBR(iso) + ' (' + diaSemana(iso) + ')'; }
+  function pesoBandejaKg(){ return dados.cfg.pesoBandeja / 1000; }
+  function temCaixas(c){ return c && c.caixas != null && c.caixas >= 0; }
+
+  var avisoTimer;
+  function aviso(texto, tipo, acao){
+    var a = document.getElementById('aviso'), b = document.getElementById('aviso-botao');
+    document.getElementById('aviso-texto').textContent = texto;
+    a.className = 'aviso ' + (tipo || 'info'); a.hidden = false;
+    if (acao) { b.hidden = false; b.textContent = acao.rotulo; b.onclick = function(){ a.hidden = true; acao.fn(); }; }
+    else b.hidden = true;
+    clearTimeout(avisoTimer); avisoTimer = setTimeout(function(){ a.hidden = true; }, acao ? 7000 : 3500);
+  }
+
+  function mostrar(tela){
+    telaAtual = tela;
+    ['novo','lista','colheitas','relatorio'].forEach(function(t){
+      document.getElementById('tela-' + t).hidden = t !== tela;
+      var aba = document.getElementById('aba-' + t);
+      aba.classList.toggle('ativo', t === tela);
+      if (t === tela) aba.setAttribute('aria-current', 'page'); else aba.removeAttribute('aria-current');
+    });
+    document.getElementById('barra-salvar').hidden = tela !== 'novo';
+    redesenhar();
+    sincronizar();
+    window.scrollTo(0, 0);
+  }
+
+  function redesenhar(){
+    if (!dados) return;
+    preencherColheitas();
+    document.querySelectorAll('.taxa-max').forEach(function(x){ x.textContent = num(dados.cfg.taxaMaxima, 0); });
+    document.getElementById('taxa-ajuda').textContent = '(depende do bairro, até ' + reais(dados.cfg.taxaMaxima).replace(',00', '') + ')';
+    atualizarTotal(); desenharLista(); desenharColheitas(); desenharRelatorio();
+  }
+
+  /* ---------- Estoque de cada colheita ---------- */
+  function situacao(data){
+    var c = (dados.colheitas.filter(function(x){ return x.data === data; })[0]) || { caixas: -1 };
+    var vendidos = dados.pedidos.filter(function(p){ return p.colheita === data && p.status !== 'Cancelado'; })
+      .reduce(function(s, p){ return s + p.peso; }, 0);
+    if (!temCaixas(c)) return { temCaixas: false, vendidos: vendidos };
+    var colhido = c.caixas * dados.cfg.pesoCaixa;
+    var sobra = colhido - vendidos;
+    return { temCaixas: true, caixas: c.caixas, colhido: colhido, vendidos: vendidos, sobra: sobra,
+             bandejas: Math.floor(Math.round(sobra / pesoBandejaKg() * 1e6) / 1e6) };
+  }
+
+  /* ---------- Novo pedido ---------- */
+  document.querySelectorAll('#tela-novo .opcoes').forEach(function(grupo){
+    grupo.addEventListener('click', function(e){
+      var b = e.target.closest('button'); if (!b) return;
+      var campo = grupo.dataset.campo, valor = b.dataset.valor;
+      escolha[campo] = valor;
+      grupo.querySelectorAll('button').forEach(function(x){ x.classList.toggle('sel', x.dataset.valor === valor); x.setAttribute('aria-pressed', x.dataset.valor === valor); });
+      atualizarTotal();
+    });
+  });
+
+  document.getElementById('produtos').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    escolha.produto = b.dataset.valor;
+    this.querySelectorAll('button').forEach(function(x){ x.classList.toggle('sel', x === b); x.setAttribute('aria-pressed', x === b); });
+    qtd = 1;
+    document.getElementById('rotulo-qtd').textContent = {Granel:'Quantos quilos?', Caixa:'Quantas caixas?'}[escolha.produto] || 'Quantas bandejas?';
+    document.getElementById('atalhos').hidden = escolha.produto === 'Caixa';
+    mostrarQtd(); atualizarTotal();
+  });
+
+  function passo(){ return escolha.produto === 'Granel' ? 0.5 : 1; }
+  function mudarQtd(d){ qtd = Math.max(passo(), Math.round((qtd + d * passo()) * 10) / 10); mostrarQtd(); atualizarTotal(); }
+  function qtdDigitada(){
+    var v = Number(String(document.getElementById('qtd').value).replace(',', '.'));
+    if (v > 0) { qtd = escolha.produto === 'Granel' ? Math.round(v * 10) / 10 : Math.round(v); atualizarTotal(false); }
+  }
+  function unidade(produto, n){
+    if (produto === 'Granel') return 'quilos';
+    if (produto === 'Caixa') return n === 1 ? 'caixa' : 'caixas';
+    return n === 1 ? 'bandeja' : 'bandejas';
+  }
+  function mostrarQtd(){
+    var el = document.getElementById('qtd');
+    if (document.activeElement !== el) el.value = qtd;
+    el.step = passo();
+    var u = unidade(escolha.produto, qtd);
+    if (escolha.produto === 'Caixa' && dados) u += ' · ' + kg(qtd * dados.cfg.pesoCaixa);
+    document.getElementById('qtd-unidade').textContent = u;
+  }
+  function pesoPedido(){ return calcular(escolha.produto, qtd, dados.cfg).peso; }
+  function valorTomates(){ return calcular(escolha.produto, qtd, dados.cfg).valor; }
+  function gratisAgora(){ return gratisPara(escolha.tipo, pesoPedido(), dados.cfg); }
+  function taxaAgora(){ return taxaPara(document.getElementById('taxa').value, escolha.tipo, pesoPedido(), dados.cfg); }
+
+  /* ---------- Clientes ---------- */
+  function normal(t){ return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function buscarCliente(){
+    document.getElementById('cliente-ok').hidden = true;
+    var termo = normal(document.getElementById('cliente').value).trim(), box = document.getElementById('sugestoes');
+    if (!dados || termo.length < 2) { box.hidden = true; return; }
+    var dig = termo.replace(/\D/g, '');
+    var achados = dados.clientes.filter(function(c){
+      return normal(c.nome).indexOf(termo) >= 0 || (dig.length >= 3 && c.telefone.replace(/\D/g, '').indexOf(dig) >= 0);
+    }).slice(0, 5);
+    if (!achados.length) { box.hidden = true; return; }
+    box.innerHTML = achados.map(function(c){
+      var i = dados.clientes.indexOf(c);
+      return '<button type="button" onpointerdown="event.preventDefault();escolherCliente(' + i + ')">' + esc(c.nome)
+        + '<small>' + esc([c.telefone, c.endereco].filter(Boolean).join(' · ') || 'sem telefone') + '</small></button>';
+    }).join('');
+    box.hidden = false;
+  }
+  function escolherCliente(i){
+    var c = dados.clientes[i]; if (!c) return;
+    document.getElementById('cliente').value = c.nome;
+    document.getElementById('telefone').value = c.telefone;
+    document.getElementById('endereco').value = c.endereco;
+    document.getElementById('cliente-ok').hidden = false;
+    fecharSugestoes();
+  }
+  function fecharSugestoes(){ document.getElementById('sugestoes').hidden = true; }
+
+  function descricaoAtual(){
+    var u = unidade(escolha.produto, qtd);
+    return (escolha.produto === 'Granel' ? num(qtd, 1).replace(',0', '') + ' kg a granel' : qtd + ' ' + u);
+  }
+
+  function atualizarTotal(redesenharQtd){
+    if (!dados) return;
+    var cfg = dados.cfg;
+    document.getElementById('info-bandeja').textContent = cfg.pesoBandeja + ' g · ' + reais(cfg.preco);
+    document.getElementById('info-granel').textContent = reais(cfg.precoKg) + ' o kg';
+    document.getElementById('info-caixa').textContent = cfg.pesoCaixa + ' kg · ' + reais(cfg.pesoCaixa * cfg.precoKgCaixa);
+    if (redesenharQtd !== false) mostrarQtd();
+
+    var entrega = escolha.tipo === 'Entrega', gratis = gratisAgora();
+    document.getElementById('bloco-endereco').hidden = !entrega;
+    document.getElementById('bloco-taxa').hidden = !entrega || gratis;
+    document.getElementById('bloco-gratis').hidden = !entrega || !gratis;
+    var taxaDigitada = Number(String(document.getElementById('taxa').value).replace(',', '.')) || 0;
+
+    var vt = valorTomates(), tx = taxaAgora(), total = vt + tx;
+    document.getElementById('total').textContent = reais(total);
+    document.getElementById('total-lado').textContent = reais(total);
+    var legenda = entrega ? (gratis ? 'Total · entrega grátis' : (tx ? 'Total com entrega' : 'Total · sem taxa')) : 'Total · retirada';
+    if (entrega && !gratis && taxaDigitada > cfg.taxaMaxima) legenda = 'Taxa acima de ' + reais(cfg.taxaMaxima);
+    document.getElementById('total-legenda').textContent = legenda;
+    document.getElementById('resumo-linhas').innerHTML =
+        '<li><span>Cliente</span><span>' + esc(document.getElementById('cliente').value.trim() || '—') + '</span></li>'
+      + '<li><span>' + esc(descricaoAtual()) + '</span><span>' + reais(vt) + '</span></li>'
+      + '<li><span>' + (entrega ? 'Entrega' : 'Retirada') + '</span><span>' + (entrega ? (gratis ? 'grátis' : reais(tx)) : '—') + '</span></li>'
+      + '<li><span>Pagamento</span><span>' + (escolha.pagamento === 'Não' ? 'ainda não' : 'pago · ' + escolha.pagamento) + '</span></li>';
+
+    var box = document.getElementById('estoque-novo'), data = document.getElementById('colheita').value;
+    if (!data) { box.className = 'estoque neutro'; box.innerHTML = 'Nenhuma colheita marcada. <a href="#" onclick="mostrar(\'colheitas\');return false">Adicionar colheita</a>'; return; }
+    var s = situacao(data);
+    if (!s.temCaixas) {
+      box.className = 'estoque neutro';
+      box.innerHTML = 'Ainda não informaram as caixas desta colheita. <a href="#" onclick="mostrar(\'colheitas\');return false">Informar caixas</a>';
+      return;
+    }
+    var depois = s.sobra - pesoPedido();
+    if (depois < -1e-9) {
+      box.className = 'estoque alerta';
+      box.textContent = 'Atenção: este pedido passa do que tem. Sobram só ' + Math.max(s.bandejas,0) + ' bandejas (' + kg(Math.max(s.sobra,0)) + ').';
+    } else {
+      box.className = 'estoque ok';
+      box.textContent = 'Ainda dá: ' + s.bandejas + ' bandejas (' + kg(s.sobra) + '). Depois deste pedido: ' + Math.floor(depois / pesoBandejaKg() + 1e-9) + '.';
+    }
+  }
+  document.getElementById('cliente').addEventListener('input', function(){ atualizarTotal(false); });
+
+  function preencherColheitas(){
+    var futuras = dados.colheitas.filter(function(c){ return c.data >= dados.hoje; }).map(function(c){ return c.data; });
+    var todas = dados.colheitas.map(function(c){ return c.data; });
+    var sel = document.getElementById('colheita'), atualSel = sel.value;
+    sel.innerHTML = futuras.map(function(c){ return '<option value="'+c+'">'+rotuloData(c)+'</option>'; }).join('')
+      || '<option value="">Nenhuma colheita futura</option>';
+    if (futuras.indexOf(atualSel) >= 0) sel.value = atualSel;
+
+    var filtro = document.getElementById('filtro'), atual = filtro.value;
+    filtro.innerHTML = todas.slice().reverse().map(function(c){ return '<option value="'+c+'">'+rotuloData(c)+'</option>'; }).join('')
+      + '<option value="todas">Todas as colheitas</option>';
+    filtro.value = (atual && (atual === 'todas' || todas.indexOf(atual) >= 0)) ? atual : (futuras[0] || todas[todas.length-1] || 'todas');
+  }
+
+  function limparFormulario(){
+    ['cliente','telefone','endereco','obs','taxa'].forEach(function(id){ document.getElementById(id).value = ''; });
+    document.getElementById('cliente-ok').hidden = true;
+    qtd = 1;
+    escolha.pagamento = 'Não';
+    document.querySelectorAll('[data-campo="pagamento"] button').forEach(function(x){ x.classList.toggle('sel', x.dataset.valor === 'Não'); });
+    atualizarTotal();
+  }
+
+  function salvar(){
+    if (!dados) { aviso('Abra o app uma vez com internet para carregar os preços.', 'erro'); return; }
+    var p = {
+      id: uuid(), criado: new Date().toISOString(),
+      cliente: document.getElementById('cliente').value.trim(),
+      telefone: document.getElementById('telefone').value.trim(),
+      endereco: escolha.tipo === 'Entrega' ? document.getElementById('endereco').value.trim() : '',
+      colheita: document.getElementById('colheita').value,
+      produto: escolha.produto, qtd: qtd, tipo: escolha.tipo, pagamento: escolha.pagamento,
+      taxa: escolha.tipo === 'Entrega' && !gratisAgora() ? (Number(String(document.getElementById('taxa').value).replace(',', '.')) || 0) : 0,
+      obs: document.getElementById('obs').value.trim()
+    };
+    if (!p.colheita) { aviso('Adicione a colheita na aba Colheitas primeiro.', 'erro'); return; }
+    if (!p.cliente) { aviso('Escreva o nome do cliente.', 'erro'); document.getElementById('cliente').focus(); return; }
+    if (!(p.qtd > 0)) { aviso('Informe a quantidade.', 'erro'); document.getElementById('qtd').focus(); return; }
+    if (p.tipo === 'Entrega' && !p.endereco) { aviso('Escreva o endereço da entrega.', 'erro'); document.getElementById('endereco').focus(); return; }
+    if (p.taxa < 0 || p.taxa > dados.cfg.taxaMaxima) { aviso('A taxa de entrega vai de R$ 0 até ' + reais(dados.cfg.taxaMaxima) + '.', 'erro'); document.getElementById('taxa').focus(); return; }
+
+    var op = fazer('salvarPedido', p);
+    limparFormulario();
+    window.scrollTo(0, 0);
+    aviso('Pedido de ' + p.cliente + ' salvo' + (online ? '!' : ' no aparelho. Vai para a planilha quando tiver internet.'), 'ok',
+      { rotulo: 'Desfazer', fn: function(){ desfazer(op, p); } });
+  }
+
+  function desfazer(op, p){
+    var naFila = fila.some(function(x){ return x.id === op.id; });
+    if (naFila) {
+      // ainda não foi para a planilha: só tira da fila (e o que veio depois sobre esse pedido)
+      fila = fila.filter(function(x){ return x.id !== op.id && !(x.args && x.args[0] === p.id); });
+      gravar('fila', fila); montarVista(); redesenhar(); mostrarConexao();
+    } else {
+      fazer('desfazerPedido', p.id);
+    }
+    aviso('Pedido de ' + p.cliente + ' desfeito.', 'info');
+  }
+
+  /* ---------- Lista de pedidos ---------- */
+  function descricao(p){
+    if (p.produto === 'Granel') return kg(p.qtd) + ' a granel';
+    return p.qtd + ' ' + unidade(p.produto, p.qtd);
+  }
+  var FILTROS = [
+    ['todos', 'Todos', function(){ return true; }],
+    ['entregar', 'Falta entregar', function(p){ return p.status !== 'Entregue'; }],
+    ['pagar', 'Falta pagar', function(p){ return p.pago !== 'Sim'; }],
+    ['entrega', 'Entregas', function(p){ return p.tipo === 'Entrega'; }],
+    ['retirada', 'Retiradas', function(p){ return p.tipo === 'Retirada'; }]
+  ];
+  function desenharLista(){
+    if (!dados) return;
+    var f = document.getElementById('filtro').value;
+    var termo = normal(document.getElementById('procura').value).trim();
+    var doFiltro = dados.pedidos.filter(function(p){ return f === 'todas' || p.colheita === f; });
+    var ativos = doFiltro.filter(function(p){ return p.status !== 'Cancelado'; });
+
+    document.getElementById('r-pedidos').textContent = ativos.length;
+    document.getElementById('r-kg').textContent = kg(ativos.reduce(function(s,p){ return s + p.peso; }, 0));
+    var receber = ativos.filter(function(p){ return p.pago !== 'Sim'; }).reduce(function(s,p){ return s + p.valor; }, 0);
+    document.getElementById('r-receber').textContent = 'R$ ' + Math.round(receber);
+    document.getElementById('ver-cancelados').textContent = verCancelados ? 'Esconder cancelados' : 'Mostrar cancelados';
+    document.getElementById('ver-cancelados').hidden = !doFiltro.some(function(p){ return p.status === 'Cancelado'; });
+
+    document.getElementById('filtros').innerHTML = FILTROS.map(function(x){
+      var n = ativos.filter(x[2]).length;
+      return '<button type="button" class="' + (filtroLista === x[0] ? 'sel' : '') + '" aria-pressed="' + (filtroLista === x[0]) + '" onclick="filtroLista=\'' + x[0] + '\';desenharLista()">' + x[1] + '<b>' + n + '</b></button>';
+    }).join('');
+
+    var regra = FILTROS.filter(function(x){ return x[0] === filtroLista; })[0][2];
+    var lista = (verCancelados ? doFiltro : ativos).filter(function(p){ return p.status === 'Cancelado' || regra(p); });
+    if (termo) lista = lista.filter(function(p){ return normal(p.cliente + ' ' + p.endereco + ' ' + p.telefone).indexOf(termo) >= 0; });
+    lista.sort(function(a,b){ return (a.status === 'Entregue') - (b.status === 'Entregue') || (a.status === 'Cancelado') - (b.status === 'Cancelado') || a.linha - b.linha; });
+
+    var html = lista.map(function(p){ return cardPedido(p, f); }).join('');
+    var vazio = termo ? 'Nenhum pedido encontrado para "' + esc(document.getElementById('procura').value) + '".'
+      : (filtroLista !== 'todos' && ativos.length ? 'Nenhum pedido neste filtro. Tudo em dia!' : 'Nenhum pedido nesta colheita ainda.');
+    document.getElementById('lista').innerHTML = html || '<div class="vazio">' + vazio + '</div>';
+  }
+
+  function cardPedido(p, f){
+    var classe = p.status === 'Entregue' ? 'entregue' : (p.status === 'Cancelado' ? 'cancelado' : '');
+    var fone = p.telefone.replace(/\D/g, '');
+    if (fone && fone.length <= 11) fone = '55' + fone;
+    var gratis = gratisPara(p.tipo, p.peso, dados.cfg);
+    var idq = "'" + p.id + "'";
+    var valorTxt = '<span class="valor">' + reais(p.valor) + '</span>'
+      + (p.taxa ? ' <small>(tomates ' + reais(p.valorTomates) + ' + entrega ' + reais(p.taxa) + ')</small>' : '');
+    var corpo;
+    if (p.status === 'Cancelado') {
+      corpo = '<button class="acao-grande" onclick="fazer(\'atualizarPedido\',' + idq + ',\'status\',\'Anotado\')">Reativar pedido</button>';
+    } else {
+      var entregue = p.status === 'Entregue';
+      corpo = '<button class="acao-grande ' + (entregue ? 'feito' : '') + '" aria-pressed="' + entregue + '" onclick="fazer(\'atualizarPedido\',' + idq + ',\'status\',\'' + (entregue ? 'Anotado' : 'Entregue') + '\')">'
+          + (entregue ? '✓ Entregue' : (p.tipo === 'Retirada' ? 'Marcar como retirado' : 'Marcar como entregue')) + '</button>';
+      if (p.pago === 'Sim') {
+        corpo += '<div class="pago-linha"><span>✓ Pago' + (p.forma ? ' · ' + esc(p.forma) : '') + '</span>'
+          + '<button type="button" onclick="fazer(\'atualizarPedido\',' + idq + ',\'pagamento\',\'Não\')">desmarcar</button></div>';
+      } else {
+        corpo += '<div class="receber">Falta receber ' + reais(p.valor) + (p.forma ? ' · vai pagar no ' + esc(p.forma) : '') + '. Recebeu como?'
+          + '<div class="opcoes">' + ['Pix','Dinheiro','Cartão'].map(function(fm){
+              return '<button type="button" onclick="fazer(\'atualizarPedido\',' + idq + ',\'pagamento\',\'' + fm + '\')">' + fm + '</button>';
+            }).join('') + '</div></div>';
+      }
+      corpo += '<div class="secundarias"><button type="button" onclick="abrirEdicao(' + idq + ')">Editar</button>'
+        + (fone ? '<a href="https://wa.me/' + fone + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '</div>';
+    }
+    return '<div class="card ' + classe + '">'
+      + '<div class="topo"><h3>' + esc(p.cliente) + '</h3><span class="qtd">' + esc(descricao(p)) + '</span></div>'
+      + '<p>' + esc(p.tipo) + (p.endereco ? ' · ' + esc(p.endereco) : '') + '</p>'
+      + '<p>' + valorTxt + '</p>'
+      + (p.obs ? '<p>Obs.: ' + esc(p.obs) + '</p>' : '')
+      + '<div class="etiquetas">'
+      +   (p.status === 'Cancelado' ? '<span>Cancelado</span>' : '')
+      +   (gratis ? '<span class="bom">Entrega grátis</span>' : '')
+      +   (f === 'todas' && p.colheita ? '<span>Colheita ' + dataBR(p.colheita) + '</span>' : '')
+      +   (p.pendente ? '<span class="espera">Esperando internet</span>' : '')
+      + '</div>' + corpo + '</div>';
+  }
+
+  /* ---------- Colheitas ---------- */
+  function desenharColheitas(){
+    if (!dados) return;
+    var lista = dados.colheitas.filter(function(c){ return verAntigas || c.data >= dados.hoje; });
+    var temAntigas = dados.colheitas.some(function(c){ return c.data < dados.hoje; });
+    document.getElementById('ver-antigas').hidden = !temAntigas;
+    document.getElementById('ver-antigas').textContent = verAntigas ? 'Esconder colheitas antigas' : 'Mostrar colheitas antigas';
+    var html = lista.map(function(c){
+      var s = situacao(c.data);
+      var caixas = temCaixas(c) ? c.caixas : 0;
+      var dq = "'" + c.data + "'";
+      return '<div class="card colheita">'
+        + '<div class="topo"><h3>' + rotuloData(c.data) + '</h3></div>'
+        + '<div class="caixas">'
+        +   '<button class="redondo" aria-label="Menos uma caixa" onclick="mudarCaixas(' + dq + ',' + Math.max(0, caixas - 1) + ')">−</button>'
+        +   '<div class="valor"><input type="number" inputmode="numeric" min="0" value="' + caixas + '" aria-label="Caixas colhidas em ' + dataBR(c.data) + '" onfocus="this.select()" onchange="mudarCaixas(' + dq + ',Math.max(0,parseInt(this.value,10)||0))"> ' + (caixas === 1 ? 'caixa' : 'caixas') + '</div>'
+        +   '<button class="redondo" aria-label="Mais uma caixa" onclick="mudarCaixas(' + dq + ',' + (caixas + 1) + ')">+</button>'
+        + '</div>'
+        + (s.temCaixas
+          ? '<div class="numeros"><div><b>' + kg(s.colhido) + '</b>colhidos</div><div><b>' + kg(s.vendidos) + '</b>vendidos</div><div><b>' + kg(Math.max(s.sobra,0)) + '</b>sobrando</div></div>'
+            + '<div class="sobra' + (s.sobra < -1e-9 ? ' alerta' : '') + '"><b>' + (s.sobra < -1e-9 ? 'Faltam ' + kg(-s.sobra) : s.bandejas) + '</b>' + (s.sobra < -1e-9 ? 'vendeu mais do que colheu' : 'bandejas ainda disponíveis') + '</div>'
+          : '<p>Toque em + ou digite as caixas colhidas. Já vendido: ' + kg(s.vendidos) + '.</p>')
+        + '</div>';
+    }).join('');
+    document.getElementById('lista-colheitas').innerHTML = html || '<div class="vazio">Nenhuma colheita marcada. Adicione a próxima ao lado.</div>';
+  }
+
+  function mudarCaixas(data, n){ fazer('salvarColheita', data, n); }
+
+  function criarColheita(){
+    var data = document.getElementById('nova-data').value;
+    if (!data) { aviso('Escolha a data da colheita.', 'erro'); document.getElementById('nova-data').focus(); return; }
+    fazer('salvarColheita', data, novaCaixas);
+    aviso('Colheita de ' + dataBR(data) + ' adicionada!', 'ok');
+    document.getElementById('nova-data').value = ''; novaCaixas = 0; document.getElementById('nova-caixas').value = 0;
+  }
+
+  /* ---------- Seletores genéricos ---------- */
+  function ligarSeletor(id, aoMudar){
+    var g = document.getElementById(id);
+    g.addEventListener('click', function(e){
+      var b = e.target.closest('button'); if (!b) return;
+      marcar(id, b.dataset.valor); if (aoMudar) aoMudar(b.dataset.valor);
+    });
+  }
+  function marcar(id, valor){
+    document.getElementById(id).querySelectorAll('button').forEach(function(x){ x.classList.toggle('sel', x.dataset.valor === valor); x.setAttribute('aria-pressed', x.dataset.valor === valor); });
+  }
+  function valorDe(id){ var b = document.getElementById(id).querySelector('button.sel'); return b ? b.dataset.valor : ''; }
+
+  /* ---------- Editar pedido ---------- */
+  var editando = null, confirmandoCancelar = false;
+  ligarSeletor('ed-pagamento');
+  ligarSeletor('ed-tipo', function(){ previaEdicao(); });
+  ligarSeletor('ed-produto', function(v){ rotuloEdicao(v); previaEdicao(); });
+  function rotuloEdicao(v){
+    document.getElementById('ed-rotulo-qtd').textContent = {Granel:'Quilos', Caixa:'Caixas'}[v] || 'Bandejas';
+    document.getElementById('ed-qtd').step = v === 'Granel' ? '0.5' : '1';
+  }
+  function edicaoAtual(){
+    return {
+      pagamento: valorDe('ed-pagamento'), forma: editando ? editando.forma : '',
+      produto: valorDe('ed-produto'),
+      qtd: Number(String(document.getElementById('ed-qtd').value).replace(',', '.')),
+      colheita: document.getElementById('ed-colheita').value, tipo: valorDe('ed-tipo'),
+      endereco: document.getElementById('ed-endereco').value.trim(), telefone: document.getElementById('ed-telefone').value.trim(),
+      taxa: Number(String(document.getElementById('ed-taxa').value).replace(',', '.')) || 0,
+      obs: document.getElementById('ed-obs').value.trim()
+    };
+  }
+  function previaEdicao(){
+    if (!editando) return;
+    var e = edicaoAtual(), cfg = dados.cfg;
+    var mudou = e.produto !== editando.produto || e.qtd !== editando.qtd;
+    var c = mudou && e.qtd > 0 ? calcular(e.produto, e.qtd, cfg) : { peso: editando.peso, valor: editando.valorTomates };
+    var entrega = e.tipo === 'Entrega', gratis = gratisPara(e.tipo, c.peso, cfg);
+    document.getElementById('ed-bloco-endereco').hidden = !entrega;
+    document.getElementById('ed-bloco-taxa').hidden = !entrega || gratis;
+    document.getElementById('ed-gratis').hidden = !entrega || !gratis;
+    document.getElementById('ed-total').textContent = reais(c.valor + taxaPara(e.taxa, e.tipo, c.peso, cfg));
+  }
+  function abrirEdicao(id){
+    var p = acharPedido(dados, id); if (!p) return;
+    editando = copia(p); confirmandoCancelar = false;
+    document.getElementById('ed-cliente').textContent = p.cliente;
+    marcar('ed-pagamento', p.pago === 'Sim' ? (p.forma || 'Pix') : 'Não');
+    marcar('ed-produto', p.produto); rotuloEdicao(p.produto); marcar('ed-tipo', p.tipo || 'Entrega');
+    document.getElementById('ed-qtd').value = p.qtd;
+    var datas = dados.colheitas.map(function(c){ return c.data; });
+    if (datas.indexOf(p.colheita) < 0) datas.push(p.colheita);
+    document.getElementById('ed-colheita').innerHTML = datas.sort().map(function(c){ return '<option value="'+c+'">'+rotuloData(c)+'</option>'; }).join('');
+    document.getElementById('ed-colheita').value = p.colheita;
+    document.getElementById('ed-endereco').value = p.endereco;
+    document.getElementById('ed-telefone').value = p.telefone;
+    document.getElementById('ed-taxa').value = p.taxa || '';
+    document.getElementById('ed-obs').value = p.obs;
+    var bc = document.getElementById('ed-cancelar'); bc.className = 'botao-perigo'; bc.textContent = 'Cancelar este pedido';
+    previaEdicao();
+    document.getElementById('modal').hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function fecharEdicao(){ document.getElementById('modal').hidden = true; document.body.style.overflow = ''; editando = null; }
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && editando) fecharEdicao(); });
+  function salvarEdicao(){
+    if (!editando) return;
+    var e = edicaoAtual();
+    if (!(e.qtd > 0)) { aviso('Informe a quantidade.', 'erro'); return; }
+    if (e.tipo === 'Entrega' && !e.endereco) { aviso('Escreva o endereço da entrega.', 'erro'); return; }
+    if (e.taxa < 0 || e.taxa > dados.cfg.taxaMaxima) { aviso('A taxa de entrega vai de R$ 0 até ' + reais(dados.cfg.taxaMaxima) + '.', 'erro'); return; }
+    var nome = editando.cliente;
+    fazer('editarPedido', editando.id, e);
+    fecharEdicao();
+    aviso('Pedido de ' + nome + ' atualizado!', 'ok');
+  }
+  function cancelarPedido(){
+    if (!editando) return;
+    var bc = document.getElementById('ed-cancelar');
+    if (!confirmandoCancelar) {
+      confirmandoCancelar = true; bc.className = 'botao-perigo confirmar';
+      bc.textContent = 'Toque de novo para cancelar o pedido de ' + editando.cliente;
+      return;
+    }
+    var id = editando.id, nome = editando.cliente;
+    fazer('atualizarPedido', id, 'status', 'Cancelado');
+    fecharEdicao();
+    aviso('Pedido de ' + nome + ' cancelado.', 'info', { rotulo: 'Desfazer', fn: function(){ fazer('atualizarPedido', id, 'status', 'Anotado'); } });
+  }
+
+  /* ---------- Relatórios ---------- */
+  var rel = { tipo: 'vendas', modo: 'semana', ref: null };
+  ligarSeletor('rel-tipo', function(v){ rel.tipo = v; desenharRelatorio(); });
+  ligarSeletor('rel-modo', function(v){ rel.modo = v; desenharRelatorio(); });
+  function iso(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+  function deIso(s){ var p = s.split('-'); return new Date(p[0], p[1]-1, p[2]); }
+  var MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  function periodo(){
+    var r = deIso(refPadrao()), ini, fim, titulo;
+    if (rel.modo === 'mes') {
+      ini = new Date(r.getFullYear(), r.getMonth(), 1); fim = new Date(r.getFullYear(), r.getMonth() + 1, 0);
+      titulo = MESES[ini.getMonth()].replace(/^./, function(c){ return c.toUpperCase(); }) + ' de ' + ini.getFullYear();
+    } else {
+      var dia = (r.getDay() + 6) % 7; ini = new Date(r); ini.setDate(r.getDate() - dia); fim = new Date(ini); fim.setDate(ini.getDate() + 6);
+      titulo = 'Semana de ' + dataBR(iso(ini)) + ' a ' + dataBR(iso(fim));
+    }
+    return { ini: iso(ini), fim: iso(fim), titulo: titulo };
+  }
+  function refPadrao(){
+    if (rel.ref) return rel.ref;
+    var prox = dados.colheitas.filter(function(c){ return c.data >= dados.hoje; })[0];
+    return prox ? prox.data : dados.hoje;
+  }
+  function moverPeriodo(n){
+    var r = deIso(refPadrao());
+    if (rel.modo === 'mes') r = new Date(r.getFullYear(), r.getMonth() + n, 1); else r.setDate(r.getDate() + 7 * n);
+    rel.ref = iso(r); desenharRelatorio();
+  }
+  function calcularRel(){
+    var per = periodo();
+    var peds = dados.pedidos.filter(function(p){ return p.colheita >= per.ini && p.colheita <= per.fim && p.status !== 'Cancelado'; });
+    var v = { per: per, peds: peds, total: 0, recebido: 0, kg: 0, taxas: 0, prod: {Bandeja:{q:0,v:0}, Granel:{q:0,v:0}, Caixa:{q:0,v:0}},
+              formas: {}, clientes: {}, entregas: 0, retiradas: 0 };
+    peds.forEach(function(p){
+      v.total += p.valor; v.kg += p.peso; v.taxas += p.taxa || 0; if (p.pago === 'Sim') v.recebido += p.valor;
+      var pr = v.prod[p.produto] || v.prod.Bandeja; pr.q += p.qtd; pr.v += p.valorTomates;
+      var fm = p.pago === 'Sim' ? (p.forma || 'Não informado') : 'Ainda não pago';
+      v.formas[fm] = (v.formas[fm] || 0) + p.valor;
+      v.clientes[p.cliente] = (v.clientes[p.cliente] || 0) + p.valor;
+      if (p.tipo === 'Entrega') v.entregas++; else v.retiradas++;
+    });
+    v.colheitas = dados.colheitas.filter(function(c){ return c.data >= per.ini && c.data <= per.fim; }).map(function(c){
+      return { data: c.data, caixas: c.caixas, s: situacao(c.data) };
+    });
+    return v;
+  }
+  function htmlVendas(v){
+    var ticket = v.peds.length ? v.total / v.peds.length : 0;
+    var h = '<div class="destaque">Faturamento<b>' + reais(v.total) + '</b>' + v.peds.length + ' pedidos</div>'
+      + '<div class="grade"><div><b>' + reais(v.recebido) + '</b>recebido</div><div><b>' + reais(v.total - v.recebido) + '</b>a receber</div><div><b>' + reais(ticket) + '</b>ticket médio</div></div>'
+      + '<div class="grade"><div><b>' + kg(v.kg) + '</b>vendidos</div><div><b>' + v.entregas + '</b>entregas</div><div><b>' + v.retiradas + '</b>retiradas</div></div>'
+      + '<h3>Por produto</h3><table class="tabela"><tr><th>Produto</th><th>Qtd.</th><th>Valor</th></tr>'
+      + '<tr><td>Bandejas</td><td>' + v.prod.Bandeja.q + '</td><td>' + reais(v.prod.Bandeja.v) + '</td></tr>'
+      + '<tr><td>Granel</td><td>' + kg(v.prod.Granel.q) + '</td><td>' + reais(v.prod.Granel.v) + '</td></tr>'
+      + '<tr><td>Caixas</td><td>' + v.prod.Caixa.q + '</td><td>' + reais(v.prod.Caixa.v) + '</td></tr>'
+      + '<tr><td>Taxas de entrega</td><td></td><td>' + reais(v.taxas) + '</td></tr>'
+      + '<tr class="total"><td>Total</td><td>' + kg(v.kg) + '</td><td>' + reais(v.total) + '</td></tr></table>'
+      + '<h3>Pagamentos</h3><table class="tabela"><tr><th>Forma</th><th>Valor</th></tr>'
+      + Object.keys(v.formas).sort().map(function(f){ return '<tr><td>' + esc(f) + '</td><td>' + reais(v.formas[f]) + '</td></tr>'; }).join('')
+      + '</table>';
+    var top = Object.keys(v.clientes).sort(function(a,b){ return v.clientes[b] - v.clientes[a]; }).slice(0, 5);
+    if (top.length) h += '<h3>Melhores clientes</h3><table class="tabela"><tr><th>Cliente</th><th>Comprou</th></tr>'
+      + top.map(function(c){ return '<tr><td>' + esc(c) + '</td><td>' + reais(v.clientes[c]) + '</td></tr>'; }).join('') + '</table>';
+    return h;
+  }
+  function htmlProducao(v){
+    var tc = 0, tk = 0, tv = 0;
+    var linhas = v.colheitas.map(function(c){
+      var s = c.s, colhido = s.temCaixas ? s.colhido : 0; tc += s.temCaixas ? c.caixas : 0; tk += colhido; tv += s.vendidos;
+      return '<tr><td>' + rotuloData(c.data) + '</td><td>' + (s.temCaixas ? c.caixas : '–') + '</td><td>' + (s.temCaixas ? kg(colhido) : '–') + '</td><td>' + kg(s.vendidos) + '</td><td>' + (s.temCaixas ? kg(s.sobra) : '–') + '</td></tr>';
+    }).join('');
+    var aproveit = tk ? Math.round(tv / tk * 100) : 0;
+    return '<div class="destaque">Produção<b>' + kg(tk) + '</b>' + tc + ' caixas colhidas</div>'
+      + '<div class="grade"><div><b>' + kg(tv) + '</b>vendidos</div><div><b>' + kg(Math.max(tk - tv, 0)) + '</b>sobrando</div><div><b>' + (tk ? aproveit + '%' : '–') + '</b>aproveitamento</div></div>'
+      + '<h3>Por colheita</h3>'
+      + (linhas ? '<table class="tabela"><tr><th>Colheita</th><th>Cx.</th><th>Colhido</th><th>Vendido</th><th>Sobra</th></tr>' + linhas
+          + '<tr class="total"><td>Total</td><td>' + tc + '</td><td>' + kg(tk) + '</td><td>' + kg(tv) + '</td><td>' + kg(tk - tv) + '</td></tr></table>'
+          : '<div class="vazio">Nenhuma colheita neste período.</div>');
+  }
+  function htmlPedidos(v){
+    if (!v.peds.length) return '';
+    return '<h3>Pedidos</h3><table class="tabela"><tr><th>Cliente</th><th>Pedido</th><th>Valor</th><th>Pago</th></tr>'
+      + v.peds.slice().sort(function(a,b){ return a.colheita < b.colheita ? -1 : a.colheita > b.colheita ? 1 : a.linha - b.linha; }).map(function(p){
+          return '<tr><td>' + esc(p.cliente) + '<br><small style="color:var(--cinza)">' + dataBR(p.colheita) + ' · ' + esc(p.tipo) + '</small></td><td>' + esc(descricao(p)) + '</td><td>' + reais(p.valor) + '</td><td>' + (p.pago === 'Sim' ? (p.forma || 'Sim') : 'Não') + '</td></tr>';
+        }).join('') + '</table>';
+  }
+  function desenharRelatorio(){
+    if (!dados) return;
+    var v = calcularRel();
+    document.getElementById('rel-titulo').textContent = v.per.titulo;
+    var h = '';
+    if (rel.tipo === 'vendas') h = htmlVendas(v);
+    else if (rel.tipo === 'producao') h = htmlProducao(v);
+    else h = htmlVendas(v) + '<div style="height:10px"></div>' + htmlProducao(v) + htmlPedidos(v);
+    document.getElementById('rel').innerHTML = h;
+  }
+  function enviarRelatorio(){
+    var v = calcularRel(), L = [];
+    L.push('*Tomates da Serra · ' + {vendas:'Relatório de vendas', producao:'Relatório de produção', completo:'Relatório completo'}[rel.tipo] + '*');
+    L.push(v.per.titulo); L.push('');
+    if (rel.tipo !== 'producao') {
+      L.push('Faturamento: *' + reais(v.total) + '* (' + v.peds.length + ' pedidos)');
+      L.push('Recebido: ' + reais(v.recebido) + ' · A receber: ' + reais(v.total - v.recebido));
+      L.push('Bandejas: ' + v.prod.Bandeja.q + ' · Granel: ' + kg(v.prod.Granel.q) + ' · Caixas: ' + v.prod.Caixa.q);
+      if (v.taxas) L.push('Taxas de entrega: ' + reais(v.taxas));
+      Object.keys(v.formas).sort().forEach(function(f){ L.push(f + ': ' + reais(v.formas[f])); });
+      L.push('');
+    }
+    if (rel.tipo !== 'vendas') {
+      var tc = 0, tk = 0, tv = 0;
+      v.colheitas.forEach(function(c){ if (c.s.temCaixas) { tc += c.caixas; tk += c.s.colhido; } tv += c.s.vendidos; });
+      L.push('Colhido: ' + kg(tk) + ' (' + tc + ' caixas)');
+      L.push('Vendido: ' + kg(tv) + ' · Sobra: ' + kg(Math.max(tk - tv, 0)));
+    }
+    window.open('https://wa.me/?text=' + encodeURIComponent(L.join('\n')), '_blank');
+  }
+
+  /* ---------- Começo ---------- */
+  base = ler('base', null);
+  fila = ler('fila', []);
+  montarVista();
+  mostrarQtd();
+  if (dados) redesenhar();
+  mostrarConexao();
+  sincronizar();
+</script>
+<script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+</body>
+</html>

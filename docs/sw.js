@@ -1,6 +1,6 @@
 /* Guarda o app no aparelho para abrir sem internet.
    Os pedidos ficam no localStorage do app; aqui só guardamos as telas, fotos e fontes. */
-const VERSAO = 'tomates-v6-1';
+const VERSAO = 'tomates-v6-2';
 const ARQUIVOS = [
   './',
   'index.html',

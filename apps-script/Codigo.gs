@@ -21,6 +21,7 @@ const PRIMEIRA_LINHA = 5;        // linha 4 é o cabeçalho
 const NUM_COLUNAS = 18;          // A até R
 const RESUMO_PRIMEIRA = 5;       // colheitas de A5 até A24
 const RESUMO_ULTIMA = 24;
+const COL_PERDAS = 16;           // coluna P (perdas, kg); Q = uso em casa (kg)
 
 // Colunas da aba Pedidos (1 = A)
 const COL = {
@@ -122,6 +123,7 @@ const OPERACOES_ = {
   editarPedido: function (id, p) { editarPedido_(id, p); },
   desfazerPedido: function (id) { desfazerPedido_(id); },
   salvarColheita: function (data, caixas) { salvarColheita_(data, caixas); },
+  salvarSobra: function (data, perdas, casa) { salvarSobra_(data, perdas, casa); },
   salvarGasto: function (g) { salvarGasto_(g); },
   editarGasto: function (id, g) { editarGasto_(id, g); },
   apagarGasto: function (id) { apagarGasto_(id); }
@@ -200,11 +202,14 @@ function getDados() {
 
   // Colheitas e caixas, da aba de resumo
   const resumo = ss.getSheetByName(ABA_RESUMO);
-  const linhas = resumo.getRange(RESUMO_PRIMEIRA, 1, RESUMO_ULTIMA - RESUMO_PRIMEIRA + 1, 2).getValues();
+  const total = RESUMO_ULTIMA - RESUMO_PRIMEIRA + 1;
+  const linhas = resumo.getRange(RESUMO_PRIMEIRA, 1, total, 2).getValues();
+  const sobras = resumo.getRange(RESUMO_PRIMEIRA, COL_PERDAS, total, 2).getValues();
   const colheitas = {};
-  linhas.forEach(function (l) {
+  linhas.forEach(function (l, i) {
     const d = paraTextoData_(l[0]);
-    if (d) colheitas[d] = { data: d, caixas: l[1] === '' ? -1 : Number(l[1]) };   // -1 = ainda não informado
+    if (d) colheitas[d] = { data: d, caixas: l[1] === '' ? -1 : Number(l[1]),   // -1 = ainda não informado
+      perdas: Number(sobras[i][0]) || 0, casa: Number(sobras[i][1]) || 0 };
   });
   pedidos.forEach(function (p) {
     if (p.colheita && !colheitas[p.colheita]) colheitas[p.colheita] = { data: p.colheita, caixas: -1 };
@@ -584,4 +589,20 @@ function guardarNota_(g, linhaDados) {
 function autorizarDrive() {
   const p = pastaNotas_(true);
   Logger.log('Pasta das notas: ' + p.getUrl());
+}
+
+/** Anota o que sobrou da colheita sem qualidade para vender: perdas e uso em casa, em kg (valores finais, não somas). */
+function salvarSobra_(data, perdas, casa) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(data || ''))) throw new Error('Colheita inválida.');
+  const kg = function (v) { const n = Math.round((Number(v) || 0) * 1000) / 1000; if (n < 0) throw new Error('Os quilos não podem ser negativos.'); return n || ''; };
+  const resumo = planilha_().getSheetByName(ABA_RESUMO);
+  const total = RESUMO_ULTIMA - RESUMO_PRIMEIRA + 1;
+  const datas = resumo.getRange(RESUMO_PRIMEIRA, 1, total, 1).getValues();
+  for (let i = 0; i < total; i++) {
+    if (paraTextoData_(datas[i][0]) === data) {
+      resumo.getRange(RESUMO_PRIMEIRA + i, COL_PERDAS, 1, 2).setValues([[kg(perdas), kg(casa)]]);
+      return;
+    }
+  }
+  throw new Error('Colheita não encontrada na planilha.');
 }

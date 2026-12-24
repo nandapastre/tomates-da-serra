@@ -559,6 +559,27 @@
   </div>
 </div>
 
+<!-- SOBRA DA COLHEITA -->
+<div class="modal" id="modal-sobra" hidden onclick="if(event.target===this)fecharSobra()">
+  <div class="folha" role="dialog" aria-modal="true" aria-labelledby="s-titulo">
+    <div class="cabeca">
+      <div><h2 id="s-titulo" style="margin-bottom:2px">Sobra da colheita</h2><p id="s-colheita" style="margin:0;font-weight:700"></p></div>
+      <button class="fechar" aria-label="Fechar" onclick="fecharSobra()">×</button>
+    </div>
+    <p class="ajuda" id="s-ajuda" style="font-size:15px"></p>
+    <div class="opcoes" style="margin-top:10px">
+      <button type="button" onclick="tudoSobra('perdas')">Tudo como perda</button>
+      <button type="button" onclick="tudoSobra('casa')">Tudo para casa</button>
+    </div>
+    <label for="s-perdas">Perdas <small>(kg sem qualidade, descartado)</small></label>
+    <input id="s-perdas" type="number" inputmode="decimal" min="0" step="0.05" placeholder="0" oninput="previaSobra()">
+    <label for="s-casa">Uso em casa <small>(kg)</small></label>
+    <input id="s-casa" type="number" inputmode="decimal" min="0" step="0.05" placeholder="0" oninput="previaSobra()">
+    <div class="estoque ok" id="s-previa" style="margin-top:14px"></div>
+    <button class="principal" onclick="salvarSobra()">Salvar</button>
+  </div>
+</div>
+
 <div class="aviso" id="aviso" role="status" aria-live="polite" hidden><span id="aviso-texto"></span><button id="aviso-botao" hidden></button></div>
 
 <!-- PIN (só aparece na versão do GitHub Pages) -->
@@ -674,6 +695,10 @@
       if (g.nota) x.nota = 'pendente';
     },
     apagarGasto: function(d, id){ d.gastos = d.gastos.filter(function(x){ return x.id !== id; }); },
+    salvarSobra: function(d, data, perdas, casa){
+      var c = d.colheitas.filter(function(x){ return x.data === data; })[0];
+      if (c) { c.perdas = Number(perdas) || 0; c.casa = Number(casa) || 0; }
+    },
     salvarColheita: function(d, data, caixas){
       var c = d.colheitas.filter(function(x){ return x.data === data; })[0];
       if (c) c.caixas = caixas; else { d.colheitas.push({ data: data, caixas: caixas }); d.colheitas.sort(function(a,b){ return a.data < b.data ? -1 : 1; }); }
@@ -687,7 +712,7 @@
     var pendentes = {};
     fila.forEach(function(op){
       try { APLICAR[op.fn].apply(null, [d].concat(op.args)); } catch (e) {}
-      if (op.fn !== 'salvarColheita') pendentes[op.fn === 'salvarPedido' || op.fn === 'salvarGasto' ? op.args[0].id : op.args[0]] = true;
+      if (op.fn !== 'salvarColheita' && op.fn !== 'salvarSobra') pendentes[op.fn === 'salvarPedido' || op.fn === 'salvarGasto' ? op.args[0].id : op.args[0]] = true;
     });
     d.pedidos.forEach(function(p){ p.pendente = !!pendentes[p.id]; });
     d.gastos.forEach(function(g){ g.pendente = !!pendentes[g.id]; });
@@ -846,9 +871,9 @@
     var vendidos = dados.pedidos.filter(function(p){ return p.colheita === data && p.status !== 'Cancelado'; })
       .reduce(function(s, p){ return s + p.peso; }, 0);
     if (!temCaixas(c)) return { temCaixas: false, vendidos: vendidos };
-    var colhido = c.caixas * dados.cfg.pesoCaixa;
-    var sobra = colhido - vendidos;
-    return { temCaixas: true, caixas: c.caixas, colhido: colhido, vendidos: vendidos, sobra: sobra,
+    var colhido = c.caixas * dados.cfg.pesoCaixa, perdas = c.perdas || 0, casa = c.casa || 0;
+    var sobra = colhido - vendidos - perdas - casa;
+    return { temCaixas: true, caixas: c.caixas, colhido: colhido, vendidos: vendidos, sobra: sobra, perdas: perdas, casa: casa,
              bandejas: Math.floor(Math.round(sobra / pesoBandejaKg() * 1e6) / 1e6) };
   }
 
@@ -1136,8 +1161,9 @@
   /* ---------- Colheitas ---------- */
   function desenharColheitas(){
     if (!dados) return;
-    var lista = dados.colheitas.filter(function(c){ return verAntigas || aindaTem(c); });
-    var temAntigas = dados.colheitas.some(function(c){ return !aindaTem(c); });
+    var recente = function(c){ return c.data >= dados.hoje || diasEntre(c.data, dados.hoje) <= 30; };
+    var lista = dados.colheitas.filter(function(c){ return verAntigas || recente(c); });
+    var temAntigas = dados.colheitas.some(function(c){ return !recente(c); });
     document.getElementById('ver-antigas').hidden = !temAntigas;
     document.getElementById('ver-antigas').textContent = verAntigas ? 'Esconder colheitas antigas' : 'Mostrar colheitas antigas';
     var html = lista.map(function(c){
@@ -1154,6 +1180,8 @@
         + (s.temCaixas
           ? '<div class="numeros"><div><b>' + kg(s.colhido) + '</b>colhidos</div><div><b>' + kg(s.vendidos) + '</b>vendidos</div><div><b>' + kg(Math.max(s.sobra,0)) + '</b>sobrando</div></div>'
             + '<div class="sobra' + (s.sobra < -1e-9 ? ' alerta' : '') + '"><b>' + (s.sobra < -1e-9 ? 'Faltam ' + kg(-s.sobra) : s.bandejas) + '</b>' + (s.sobra < -1e-9 ? 'vendeu mais do que colheu' : 'bandejas ainda disponíveis') + '</div>'
+            + (s.perdas || s.casa ? '<p style="text-align:center">' + [s.perdas ? 'Perdas: ' + kg(s.perdas) : '', s.casa ? 'Uso em casa: ' + kg(s.casa) : ''].filter(Boolean).join(' · ') + '</p>' : '')
+            + (s.sobra > 1e-9 || s.perdas || s.casa ? '<button class="acao-grande" onclick="abrirSobra(' + dq + ')">' + (s.perdas || s.casa ? 'Mudar perdas e uso em casa' : 'Separar a sobra (perdas ou uso em casa)') + '</button>' : '')
           : '<p>Toque em + ou digite as caixas colhidas. Já vendido: ' + kg(s.vendidos) + '.</p>')
         + '</div>';
     }).join('');
@@ -1169,6 +1197,44 @@
     aviso('Colheita de ' + dataBR(data) + ' adicionada!', 'ok');
     document.getElementById('nova-data').value = ''; novaCaixas = 0; document.getElementById('nova-caixas').value = 0;
   }
+
+  /* ---------- Sobra da colheita: perdas e uso em casa ---------- */
+  var sobraData = null;
+  function numKg(id){ return Math.max(0, Math.round((Number(String(document.getElementById(id).value).replace(',', '.')) || 0) * 1000) / 1000); }
+  function livreParaSobra(){ var s = situacao(sobraData); return s.colhido - s.vendidos; }   // o que não foi vendido
+  function abrirSobra(data){
+    var s = situacao(data); if (!s.temCaixas) return;
+    sobraData = data;
+    document.getElementById('s-colheita').textContent = 'Colheita ' + rotuloData(data);
+    document.getElementById('s-ajuda').textContent = 'Colhido ' + kg(s.colhido) + ', vendido ' + kg(s.vendidos) + '. O que não vai ser vendido (sem qualidade, ou que vocês vão usar) sai das bandejas disponíveis.';
+    document.getElementById('s-perdas').value = s.perdas || '';
+    document.getElementById('s-casa').value = s.casa || '';
+    previaSobra();
+    document.getElementById('modal-sobra').hidden = false; document.body.style.overflow = 'hidden';
+  }
+  function fecharSobra(){ document.getElementById('modal-sobra').hidden = true; document.body.style.overflow = ''; sobraData = null; }
+  function tudoSobra(qual){
+    var livre = Math.max(0, livreParaSobra()), outro = qual === 'perdas' ? 's-casa' : 's-perdas';
+    var resto = Math.max(0, Math.round((livre - numKg(outro)) * 1000) / 1000);
+    document.getElementById(qual === 'perdas' ? 's-perdas' : 's-casa').value = String(resto);
+    previaSobra();
+  }
+  function previaSobra(){
+    if (!sobraData) return;
+    var fica = livreParaSobra() - numKg('s-perdas') - numKg('s-casa'), el = document.getElementById('s-previa');
+    if (fica < -1e-9) { el.className = 'estoque alerta'; el.textContent = 'Passa do que sobrou em ' + kg(-fica) + '.'; }
+    else { el.className = 'estoque ok'; el.textContent = 'Ficam para vender: ' + Math.floor(fica / pesoBandejaKg() + 1e-9) + ' bandejas (' + kg(fica) + ').'; }
+  }
+  function salvarSobra(){
+    if (!sobraData) return;
+    var perdas = numKg('s-perdas'), casa = numKg('s-casa');
+    if (livreParaSobra() - perdas - casa < -1e-6) { aviso('Perdas e uso em casa passam do que sobrou da colheita.', 'erro'); return; }
+    var data = sobraData;
+    fazer('salvarSobra', data, perdas, casa);
+    fecharSobra();
+    aviso('Sobra da colheita de ' + dataBR(data) + ' anotada.', 'ok');
+  }
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && sobraData) fecharSobra(); });
 
   /* ---------- Seletores genéricos ---------- */
   function ligarSeletor(id, aoMudar){
@@ -1471,17 +1537,19 @@
     return h;
   }
   function htmlProducao(v){
-    var tc = 0, tk = 0, tv = 0;
+    var tc = 0, tk = 0, tv = 0, tp = 0, tcasa = 0;
     var linhas = v.colheitas.map(function(c){
       var s = c.s, colhido = s.temCaixas ? s.colhido : 0; tc += s.temCaixas ? c.caixas : 0; tk += colhido; tv += s.vendidos;
-      return '<tr><td>' + rotuloData(c.data) + '</td><td>' + (s.temCaixas ? c.caixas : '–') + '</td><td>' + (s.temCaixas ? kg(colhido) : '–') + '</td><td>' + kg(s.vendidos) + '</td><td>' + (s.temCaixas ? kg(s.sobra) : '–') + '</td></tr>';
+      if (s.temCaixas) { tp += s.perdas; tcasa += s.casa; }
+      return '<tr><td>' + rotuloData(c.data) + (s.perdas || s.casa ? '<br><small style="color:var(--cinza)">' + [s.perdas ? 'perdas ' + kg(s.perdas) : '', s.casa ? 'casa ' + kg(s.casa) : ''].filter(Boolean).join(' · ') + '</small>' : '') + '</td><td>' + (s.temCaixas ? c.caixas : '–') + '</td><td>' + (s.temCaixas ? kg(colhido) : '–') + '</td><td>' + kg(s.vendidos) + '</td><td>' + (s.temCaixas ? kg(s.sobra) : '–') + '</td></tr>';
     }).join('');
     var aproveit = tk ? Math.round(tv / tk * 100) : 0;
     return '<div class="destaque">Produção<b>' + kg(tk) + '</b>' + tc + ' caixas colhidas</div>'
-      + '<div class="grade"><div><b>' + kg(tv) + '</b>vendidos</div><div><b>' + kg(Math.max(tk - tv, 0)) + '</b>sobrando</div><div><b>' + (tk ? aproveit + '%' : '–') + '</b>aproveitamento</div></div>'
+      + '<div class="grade"><div><b>' + kg(tv) + '</b>vendidos</div><div><b>' + kg(Math.max(tk - tv - tp - tcasa, 0)) + '</b>sobrando</div><div><b>' + (tk ? aproveit + '%' : '–') + '</b>aproveitamento</div></div>'
+      + (tp || tcasa ? '<div class="grade"><div><b>' + kg(tp) + '</b>perdas</div><div><b>' + kg(tcasa) + '</b>uso em casa</div><div><b>' + (tk ? Math.round(tp / tk * 100) + '%' : '–') + '</b>de perda</div></div>' : '')
       + '<h3>Por colheita</h3>'
       + (linhas ? '<table class="tabela"><tr><th>Colheita</th><th>Cx.</th><th>Colhido</th><th>Vendido</th><th>Sobra</th></tr>' + linhas
-          + '<tr class="total"><td>Total</td><td>' + tc + '</td><td>' + kg(tk) + '</td><td>' + kg(tv) + '</td><td>' + kg(tk - tv) + '</td></tr></table>'
+          + '<tr class="total"><td>Total</td><td>' + tc + '</td><td>' + kg(tk) + '</td><td>' + kg(tv) + '</td><td>' + kg(tk - tv - tp - tcasa) + '</td></tr></table>'
           : '<div class="vazio">Nenhuma colheita neste período.</div>');
   }
   function htmlGastos(v){
@@ -1523,9 +1591,11 @@
     }
     if (rel.tipo !== 'vendas') {
       var tc = 0, tk = 0, tv = 0;
-      v.colheitas.forEach(function(c){ if (c.s.temCaixas) { tc += c.caixas; tk += c.s.colhido; } tv += c.s.vendidos; });
+      var tp = 0, tcasa = 0;
+      v.colheitas.forEach(function(c){ if (c.s.temCaixas) { tc += c.caixas; tk += c.s.colhido; tp += c.s.perdas; tcasa += c.s.casa; } tv += c.s.vendidos; });
       L.push('Colhido: ' + kg(tk) + ' (' + tc + ' caixas)');
-      L.push('Vendido: ' + kg(tv) + ' · Sobra: ' + kg(Math.max(tk - tv, 0)));
+      L.push('Vendido: ' + kg(tv) + ' · Sobra: ' + kg(Math.max(tk - tv - tp - tcasa, 0)));
+      if (tp || tcasa) L.push('Perdas: ' + kg(tp) + ' · Uso em casa: ' + kg(tcasa));
     }
     window.open('https://wa.me/?text=' + encodeURIComponent(L.join('\n')), '_blank');
   }

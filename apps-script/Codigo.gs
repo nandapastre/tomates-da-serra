@@ -12,6 +12,10 @@ const ABA_PEDIDOS = 'Pedidos';
 const ABA_RESUMO = 'Resumo por colheita';
 const ABA_CONFIG = 'Configurações';
 const ABA_CLIENTES = 'Clientes';
+const ABA_GASTOS = 'Gastos';
+const GASTOS_PRIMEIRA = 5;      // linha 4 é o cabeçalho
+const CATEGORIAS = ['Fertilizante', 'Defensivo', 'Sementes e mudas', 'Embalagens', 'Equipamento e manutenção', 'Outros'];
+const FORMAS_GASTO = ['Pix', 'Dinheiro', 'Cartão', 'Boleto', 'A prazo'];
 const CLIENTES_PRIMEIRA = 5;      // linha 4 é o cabeçalho
 const PRIMEIRA_LINHA = 5;        // linha 4 é o cabeçalho
 const NUM_COLUNAS = 18;          // A até R
@@ -117,7 +121,10 @@ const OPERACOES_ = {
   atualizarPedido: function (id, campo, valor) { atualizarPedido_(id, campo, valor); },
   editarPedido: function (id, p) { editarPedido_(id, p); },
   desfazerPedido: function (id) { desfazerPedido_(id); },
-  salvarColheita: function (data, caixas) { salvarColheita_(data, caixas); }
+  salvarColheita: function (data, caixas) { salvarColheita_(data, caixas); },
+  salvarGasto: function (g) { salvarGasto_(g); },
+  editarGasto: function (id, g) { editarGasto_(id, g); },
+  apagarGasto: function (id) { apagarGasto_(id); }
 };
 
 /* ---------- Leitura ---------- */
@@ -209,7 +216,9 @@ function getDados() {
     hoje: Utilities.formatDate(new Date(), fuso_(), 'yyyy-MM-dd'),
     agora: new Date().getTime(),
     colheitas: Object.keys(colheitas).sort().map(function (k) { return colheitas[k]; }),
-    pedidos: pedidos
+    pedidos: pedidos,
+    gastos: lerGastos_(),
+    pastaNotas: urlPastaNotas_()
   };
 }
 
@@ -440,4 +449,139 @@ function salvarCliente_(nome, telefone, endereco) {
   let linha = ultima + 1;
   for (let i = 0; i < nomes.length; i++) { if (!nomes[i][0]) { linha = CLIENTES_PRIMEIRA + i; break; } }
   aba.getRange(linha, 1, 1, 3).setValues([[nome, telefone, endereco]]);
+}
+
+/* ---------- Gastos da estufa ---------- */
+function abaGastos_() {
+  const aba = planilha_().getSheetByName(ABA_GASTOS);
+  if (!aba) throw new Error('Falta a aba "Gastos" na planilha.');
+  return aba;
+}
+
+function lerGastos_() {
+  const aba = planilha_().getSheetByName(ABA_GASTOS);
+  if (!aba) return [];
+  const ultima = aba.getLastRow();
+  if (ultima < GASTOS_PRIMEIRA) return [];
+  const n = ultima - GASTOS_PRIMEIRA + 1;
+  const valores = aba.getRange(GASTOS_PRIMEIRA, 1, n, 8).getValues();
+  const lista = [], semId = [];
+  valores.forEach(function (l, i) {
+    if (!l[0] && !l[2] && !l[3]) return;
+    let id = String(l[6] || '');
+    if (!id) { id = Utilities.getUuid(); semId.push([GASTOS_PRIMEIRA + i, id]); }
+    lista.push({
+      id: id, linha: GASTOS_PRIMEIRA + i, data: paraTextoData_(l[0]), categoria: String(l[1] || 'Outros'),
+      descricao: String(l[2] || ''), valor: Number(l[3]) || 0, forma: String(l[4] || ''), obs: String(l[5] || ''),
+      nota: String(l[7] || '')
+    });
+  });
+  // Gastos digitados direto na planilha ganham um ID
+  semId.forEach(function (x) { aba.getRange(x[0], 7).setValue(x[1]); });
+  return lista;
+}
+
+function validarGasto_(g) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(g.data || ''))) throw new Error('Escolha a data do gasto.');
+  if (!String(g.descricao || '').trim()) throw new Error('Escreva o que foi comprado.');
+  const valor = Math.round(Number(String(g.valor).replace(',', '.')) * 100) / 100;
+  if (!(valor > 0)) throw new Error('Informe o valor do gasto.');
+  return [
+    paraData_(g.data),
+    CATEGORIAS.indexOf(g.categoria) >= 0 ? g.categoria : 'Outros',
+    String(g.descricao).trim(),
+    valor,
+    FORMAS_GASTO.indexOf(g.forma) >= 0 ? g.forma : '',
+    String(g.obs || '').trim()
+  ];
+}
+
+function linhaDoGasto_(aba, id) {
+  if (!id) return 0;
+  const ultima = aba.getLastRow();
+  if (ultima < GASTOS_PRIMEIRA) return 0;
+  const ids = aba.getRange(GASTOS_PRIMEIRA, 7, ultima - GASTOS_PRIMEIRA + 1, 1).getValues();
+  for (let i = 0; i < ids.length; i++) if (String(ids[i][0]) === String(id)) return GASTOS_PRIMEIRA + i;
+  return 0;
+}
+
+/** Grava um gasto novo. Se o gasto com esse ID já existe, não faz nada (o aparelho pode reenviar). */
+function salvarGasto_(g) {
+  if (!g || !g.id) throw new Error('Gasto sem ID.');
+  const aba = abaGastos_();
+  if (linhaDoGasto_(aba, g.id)) return;
+  const linhaDados = validarGasto_(g);
+  const ultima = Math.max(aba.getLastRow(), GASTOS_PRIMEIRA);
+  const datas = aba.getRange(GASTOS_PRIMEIRA, 1, ultima - GASTOS_PRIMEIRA + 1, 4).getValues();
+  let linha = ultima + 1;
+  for (let i = 0; i < datas.length; i++) {
+    if (!datas[i][0] && !datas[i][2] && !datas[i][3]) { linha = GASTOS_PRIMEIRA + i; break; }
+  }
+  aba.getRange(linha, 1, 1, 7).setValues([linhaDados.concat([g.id])]);
+  if (g.nota) aba.getRange(linha, 8).setValue(guardarNota_(g, linhaDados));
+}
+
+function editarGasto_(id, g) {
+  const aba = abaGastos_();
+  const linha = linhaDoGasto_(aba, id);
+  if (!linha) throw new Error('Gasto não encontrado.');
+  const linhaDados = validarGasto_(g);
+  aba.getRange(linha, 1, 1, 6).setValues([linhaDados]);
+  if (g.nota) aba.getRange(linha, 8).setValue(guardarNota_(Object.assign({ id: id }, g), linhaDados));
+}
+
+function apagarGasto_(id) {
+  const aba = abaGastos_();
+  const linha = linhaDoGasto_(aba, id);
+  if (!linha) return;   // já foi apagado
+  aba.getRange(linha, 1, 1, 8).clearContent();   // a nota continua guardada na pasta do Drive
+}
+
+/* ---------- Notas fiscais no Google Drive ----------
+   Pasta "Tomates da Serra · Notas fiscais", com uma pasta por ano e outra por mês.
+   O nome de cada arquivo diz a data, a categoria, o que foi comprado e o valor. */
+const PASTA_NOTAS = 'Tomates da Serra · Notas fiscais';
+const MESES_NOME = ['01 - janeiro', '02 - fevereiro', '03 - março', '04 - abril', '05 - maio', '06 - junho',
+  '07 - julho', '08 - agosto', '09 - setembro', '10 - outubro', '11 - novembro', '12 - dezembro'];
+
+function pastaNotas_(criar) {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('PASTA_NOTAS');
+  if (id) { try { const p = DriveApp.getFolderById(id); if (!p.isTrashed()) return p; } catch (e) {} }
+  if (!criar) return null;
+  const pasta = DriveApp.createFolder(PASTA_NOTAS);
+  props.setProperty('PASTA_NOTAS', pasta.getId());
+  return pasta;
+}
+
+function urlPastaNotas_() {
+  try { const p = pastaNotas_(false); return p ? p.getUrl() : ''; } catch (e) { return ''; }
+}
+
+function subpasta_(mae, nome) {
+  const achou = mae.getFoldersByName(nome);
+  return achou.hasNext() ? achou.next() : mae.createFolder(nome);
+}
+
+/** Salva a foto ou o PDF da nota no Drive e devolve o link. */
+function guardarNota_(g, linhaDados) {
+  const n = g.nota;
+  const tipos = { 'image/jpeg': 'jpg', 'image/png': 'png', 'application/pdf': 'pdf' };
+  if (!n || !tipos[n.tipo] || !n.base64) throw new Error('A nota fiscal precisa ser uma foto ou um PDF.');
+  const bytes = Utilities.base64Decode(n.base64);
+  if (bytes.length > 15 * 1024 * 1024) throw new Error('O arquivo da nota passa de 15 MB.');
+  const data = linhaDados[0];
+  const pasta = subpasta_(subpasta_(pastaNotas_(true), String(data.getFullYear())), MESES_NOME[data.getMonth()]);
+  const valor = 'R$ ' + linhaDados[3].toFixed(2).replace('.', ',');
+  const nome = (Utilities.formatDate(data, fuso_(), 'yyyy-MM-dd') + ' ' + linhaDados[1] + ' - ' + linhaDados[2] + ' - ' + valor)
+    .replace(/[\\/:*?"<>|#%]/g, '-').slice(0, 120) + '.' + tipos[n.tipo];
+  const arquivo = pasta.createFile(Utilities.newBlob(bytes, n.tipo, nome));
+  arquivo.setDescription('Gasto ' + g.id);
+  return arquivo.getUrl();
+}
+
+/** Rode esta função uma vez no editor para autorizar o acesso ao Drive. */
+function autorizarDrive() {
+  const p = pastaNotas_(true);
+  Logger.log('Pasta das notas: ' + p.getUrl());
 }

@@ -34,8 +34,8 @@
   .marca b{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:30px;line-height:1;margin-top:2px}
   .marca span{font-family:"DM Mono",monospace;font-size:11px;letter-spacing:6px;text-transform:uppercase;margin-top:4px;padding-left:6px}
   .barra{position:sticky;top:0;z-index:10;background:var(--vermelho-esc);box-shadow:0 2px 10px rgba(43,26,23,.18)}
-  nav{display:flex;max-width:620px;margin:0 auto}
-  nav button{flex:1;background:none;border:0;color:#F3DCD6;font:700 15px "DM Sans";padding:13px 2px 11px;border-bottom:4px solid transparent;min-height:50px}
+  nav{display:flex;max-width:640px;margin:0 auto}
+  nav button{flex:1;background:none;border:0;color:#F3DCD6;font:700 14px "DM Sans";padding:13px 1px 11px;border-bottom:4px solid transparent;min-height:50px}
   nav button.ativo{color:#fff;border-bottom-color:var(--creme)}
   .conexao{font-size:14px;font-weight:700;text-align:center;padding:7px 12px;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
   .conexao.offline{background:var(--ambar-claro);color:var(--ambar)}
@@ -198,12 +198,31 @@
   .botao-perigo{width:100%;min-height:50px;border-radius:12px;border:2px solid var(--vermelho);background:#fff;color:var(--vermelho);font:700 16px "DM Sans"}
   .botao-perigo.confirmar{background:var(--vermelho);color:#fff}
 
+  /* gastos */
+  .gastos-grid{display:block}
+  .form-gasto{background:var(--papel);border:2px solid var(--linha);border-radius:var(--raio);padding:16px;margin-bottom:18px}
+  .form-gasto h3{margin:0;color:var(--vermelho);font-size:19px}
+  .opcoes.cat button{flex:1 1 40%;min-height:46px;font-size:15px}
+  .nota{display:flex;gap:10px;align-items:center;margin-top:8px}
+  .nota label.botao{margin:0;flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:2px dashed var(--vermelho);border-radius:12px;color:var(--vermelho);font-weight:700;cursor:pointer;background:#fff}
+  .nota input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+  .nota-previa{display:flex;align-items:center;gap:10px;margin-top:10px;background:var(--verde-claro);color:var(--verde);border-radius:12px;padding:8px 10px;font-weight:700;font-size:15px}
+  .nota-previa img{width:48px;height:48px;object-fit:cover;border-radius:8px;flex:none}
+  .nota-previa span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nota-previa button{background:none;border:0;color:var(--verde);font:600 14px "DM Sans";text-decoration:underline;min-height:40px}
+  .mes-gastos{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+  .mes-gastos button{width:48px;height:48px;border-radius:50%;border:2px solid var(--linha);background:#fff;font:700 22px "DM Sans";color:var(--vermelho);flex:none}
+  .mes-gastos strong{flex:1;text-align:center;font-size:17px}
+  .gasto .topo .valor-g{font-family:Anton,sans-serif;font-size:22px;color:var(--vermelho);white-space:nowrap}
+  .link-pasta{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin-top:12px;border-radius:12px;border:2px solid var(--linha);background:#fff;color:var(--texto);font-weight:700;text-decoration:none}
+
   /* PIN (só na versão do GitHub) */
   .pin{position:fixed;inset:0;z-index:40;background:var(--creme);display:flex;align-items:center;justify-content:center;padding:20px}
   .pin .caixa{max-width:380px;width:100%;text-align:center}
   .pin input{text-align:center;font-size:26px;letter-spacing:6px;margin-top:10px}
 
   /* ---------- Tablet e telas maiores ---------- */
+  @media (max-width:400px){ nav button{font-size:13px} }
   @media (min-width:640px){
     .grade-cards{grid-template-columns:repeat(2,1fr)}
     .modal{align-items:center;padding:20px}
@@ -229,6 +248,8 @@
     .colheitas-grid{display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start}
     .colheitas-grid .nova{position:sticky;top:84px;margin:0}
     .rel-grid{max-width:760px}
+    .gastos-grid{display:grid;grid-template-columns:360px 1fr;gap:20px;align-items:start}
+    .gastos-grid .form-gasto{position:sticky;top:84px;margin:0}
   }
   @media (min-width:1100px){
     .grade-cards{grid-template-columns:repeat(3,1fr)}
@@ -241,7 +262,7 @@
   .marca-mini span{font-family:"DM Mono",monospace;font-size:10px;letter-spacing:4px;text-transform:uppercase;display:block;margin-top:2px}
 
   @media print{
-    .marca-faixa,.barra,.seletor,.periodo button,.rel-acoes,.aviso,.barra-salvar,#tela-novo,#tela-lista,#tela-colheitas,.mais{display:none!important}
+    .marca-faixa,.barra,.seletor,.periodo button,.rel-acoes,.aviso,.barra-salvar,#tela-novo,#tela-lista,#tela-colheitas,#tela-gastos,.mais{display:none!important}
     body{background:#fff} main{padding:0;max-width:none} #tela-relatorio{display:block!important}
     .periodo strong{text-align:left;font-size:20px}
     .card,.grade div,.tabela{break-inside:avoid}
@@ -269,6 +290,7 @@
     <button id="aba-novo" class="ativo" onclick="mostrar('novo')">+ Pedido</button>
     <button id="aba-lista" onclick="mostrar('lista')">Pedidos</button>
     <button id="aba-colheitas" onclick="mostrar('colheitas')">Colheitas</button>
+    <button id="aba-gastos" onclick="mostrar('gastos')">Gastos</button>
     <button id="aba-relatorio" onclick="mostrar('relatorio')">Relatórios</button>
   </nav>
   <div class="conexao" id="conexao" role="status" aria-live="polite" hidden></div>
@@ -400,6 +422,62 @@
     </div>
   </section>
 
+  <!-- GASTOS -->
+  <section id="tela-gastos" hidden>
+    <h2>Gastos da estufa</h2>
+    <div class="gastos-grid">
+      <div class="form-gasto" id="form-gasto">
+        <h3 id="g-titulo">Novo gasto</h3>
+        <label for="g-descricao" style="margin-top:10px">O que comprou</label>
+        <input id="g-descricao" autocomplete="off" placeholder="Ex.: Adubo NPK 20 kg">
+        <span class="rotulo">Categoria</span>
+        <div class="opcoes cat" id="g-categoria">
+          <button type="button" class="sel" data-valor="Fertilizante">Fertilizante</button>
+          <button type="button" data-valor="Defensivo">Defensivo</button>
+          <button type="button" data-valor="Sementes e mudas">Sementes e mudas</button>
+          <button type="button" data-valor="Embalagens">Embalagens</button>
+          <button type="button" data-valor="Equipamento e manutenção">Equipamento</button>
+          <button type="button" data-valor="Outros">Outros</button>
+        </div>
+        <label for="g-valor">Valor</label>
+        <div class="taxa"><span class="moeda">R$</span><input id="g-valor" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0,00" style="max-width:none"></div>
+        <label for="g-data">Data da compra</label>
+        <input id="g-data" type="date">
+        <span class="rotulo">Como pagou <small>(opcional)</small></span>
+        <div class="opcoes cat" id="g-forma">
+          <button type="button" data-valor="Pix">Pix</button><button type="button" data-valor="Dinheiro">Dinheiro</button><button type="button" data-valor="Cartão">Cartão</button><button type="button" data-valor="Boleto">Boleto</button><button type="button" data-valor="A prazo">A prazo</button>
+        </div>
+        <span class="rotulo">Nota fiscal <small>(opcional)</small></span>
+        <div class="nota">
+          <label class="botao" for="g-nota-camera">Tirar foto</label>
+          <label class="botao" for="g-nota-arquivo">Escolher arquivo</label>
+          <input id="g-nota-camera" type="file" accept="image/*" capture="environment" onchange="lerNota(this)">
+          <input id="g-nota-arquivo" type="file" accept="image/*,application/pdf" onchange="lerNota(this)">
+        </div>
+        <div class="nota-previa" id="g-nota-previa" hidden></div>
+        <div class="ajuda" id="g-nota-ajuda">A nota vai para a pasta "Tomates da Serra · Notas fiscais" no Google Drive.</div>
+        <label for="g-obs">Observação <small>(opcional)</small></label>
+        <input id="g-obs" autocomplete="off" placeholder="Ex.: comprado na Casa do Agricultor">
+        <button class="principal" id="g-salvar" onclick="salvarGasto()">Salvar gasto</button>
+        <div class="secundarias" id="g-edicao" hidden>
+          <button type="button" onclick="limparGasto()">Cancelar edição</button>
+          <button type="button" id="g-apagar" onclick="apagarGasto()" style="color:var(--vermelho);border-color:var(--vermelho)">Apagar gasto</button>
+        </div>
+      </div>
+      <div>
+        <div class="mes-gastos">
+          <button type="button" aria-label="Mês anterior" onclick="moverMesGastos(-1)">‹</button>
+          <strong id="g-mes"></strong>
+          <button type="button" aria-label="Próximo mês" onclick="moverMesGastos(1)">›</button>
+        </div>
+        <div class="numeros3" id="g-resumo"></div>
+        <div id="g-categorias"></div>
+        <div id="lista-gastos" class="grade-cards"><div class="carregando">Carregando…</div></div>
+        <a class="link-pasta" id="g-pasta" href="#" target="_blank" rel="noopener" hidden>Abrir a pasta das notas no Drive</a>
+      </div>
+    </div>
+  </section>
+
   <!-- RELATÓRIOS -->
   <section id="tela-relatorio" hidden>
     <div class="rel-grid">
@@ -516,7 +594,7 @@
   var sincronizando = false, online = navigator.onLine !== false, ultimoErro = '';
 
   function ler(k, padrao){ try { var v = localStorage.getItem(CHAVE + k); return v ? JSON.parse(v) : padrao; } catch (e) { return padrao; } }
-  function gravar(k, v){ try { localStorage.setItem(CHAVE + k, JSON.stringify(v)); } catch (e) {} }
+  function gravar(k, v){ try { localStorage.setItem(CHAVE + k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   function uuid(){
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
     return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c){ var r = Math.random()*16|0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
@@ -585,6 +663,17 @@
       var pag = pagamentoDe(e, e.forma); p.pago = pag.pago; p.forma = pag.forma;
     },
     desfazerPedido: function(d, id){ d.pedidos = d.pedidos.filter(function(p){ return p.id !== id; }); },
+    salvarGasto: function(d, g){
+      if (d.gastos.some(function(x){ return x.id === g.id; })) return;
+      d.gastos.push({ id: g.id, linha: 1e9, data: g.data, categoria: g.categoria, descricao: g.descricao, valor: Number(g.valor) || 0,
+        forma: g.forma || '', obs: g.obs || '', nota: g.nota ? 'pendente' : '' });
+    },
+    editarGasto: function(d, id, g){
+      var x = d.gastos.filter(function(y){ return y.id === id; })[0]; if (!x) return;
+      x.data = g.data; x.categoria = g.categoria; x.descricao = g.descricao; x.valor = Number(g.valor) || 0; x.forma = g.forma || ''; x.obs = g.obs || '';
+      if (g.nota) x.nota = 'pendente';
+    },
+    apagarGasto: function(d, id){ d.gastos = d.gastos.filter(function(x){ return x.id !== id; }); },
     salvarColheita: function(d, data, caixas){
       var c = d.colheitas.filter(function(x){ return x.data === data; })[0];
       if (c) c.caixas = caixas; else { d.colheitas.push({ data: data, caixas: caixas }); d.colheitas.sort(function(a,b){ return a.data < b.data ? -1 : 1; }); }
@@ -594,12 +683,14 @@
   function montarVista(){
     if (!base) { dados = null; return; }
     var d = copia(base);
+    d.gastos = d.gastos || [];
     var pendentes = {};
     fila.forEach(function(op){
       try { APLICAR[op.fn].apply(null, [d].concat(op.args)); } catch (e) {}
-      if (op.fn !== 'salvarColheita') pendentes[op.fn === 'salvarPedido' ? op.args[0].id : op.args[0]] = true;
+      if (op.fn !== 'salvarColheita') pendentes[op.fn === 'salvarPedido' || op.fn === 'salvarGasto' ? op.args[0].id : op.args[0]] = true;
     });
     d.pedidos.forEach(function(p){ p.pendente = !!pendentes[p.id]; });
+    d.gastos.forEach(function(g){ g.pendente = !!pendentes[g.id]; });
     d.hoje = hojeIso();
     dados = d;
   }
@@ -607,7 +698,8 @@
   function fazer(fn){
     var args = Array.prototype.slice.call(arguments, 1);
     var op = { id: uuid(), fn: fn, args: args, quando: Date.now() };
-    fila.push(op); gravar('fila', fila);
+    fila.push(op);
+    if (!gravar('fila', fila)) aviso('O aparelho está sem espaço: esta alteração vai para a planilha quando tiver internet, mas não feche o app até lá.', 'erro');
     montarVista(); redesenhar();
     sincronizar();
     return op;
@@ -728,7 +820,7 @@
 
   function mostrar(tela){
     telaAtual = tela;
-    ['novo','lista','colheitas','relatorio'].forEach(function(t){
+    ['novo','lista','colheitas','gastos','relatorio'].forEach(function(t){
       document.getElementById('tela-' + t).hidden = t !== tela;
       var aba = document.getElementById('aba-' + t);
       aba.classList.toggle('ativo', t === tela);
@@ -745,7 +837,7 @@
     preencherColheitas();
     document.querySelectorAll('.taxa-max').forEach(function(x){ x.textContent = num(dados.cfg.taxaMaxima, 0); });
     document.getElementById('taxa-ajuda').textContent = '(depende do bairro, até ' + reais(dados.cfg.taxaMaxima).replace(',00', '') + ')';
-    atualizarTotal(); desenharLista(); desenharColheitas(); desenharRelatorio();
+    atualizarTotal(); desenharLista(); desenharColheitas(); desenharGastos(); desenharRelatorio();
   }
 
   /* ---------- Estoque de cada colheita ---------- */
@@ -883,18 +975,34 @@
   }
   document.getElementById('cliente').addEventListener('input', function(){ atualizarTotal(false); });
 
+  /* Colheitas em que ainda dá para lançar pedido: as que vêm pela frente e as que já
+     foram colhidas há até 30 dias e ainda têm tomate (ou ainda não têm as caixas informadas). */
+  function diasEntre(a, b){ return Math.round((deIso(b) - deIso(a)) / 86400000); }
+  function aindaTem(c){
+    if (c.data >= dados.hoje) return true;
+    if (diasEntre(c.data, dados.hoje) > 30) return false;
+    var s = situacao(c.data);
+    return !s.temCaixas || s.sobra > 1e-9;
+  }
+  function colheitasAbertas(){ return dados.colheitas.filter(aindaTem).map(function(c){ return c.data; }); }
+  function rotuloColheita(c){
+    if (c >= dados.hoje) return rotuloData(c);
+    var s = situacao(c);
+    return rotuloData(c) + ' · já colhida' + (s.temCaixas ? ', sobram ' + s.bandejas + ' bandejas' : '');
+  }
   function preencherColheitas(){
-    var futuras = dados.colheitas.filter(function(c){ return c.data >= dados.hoje; }).map(function(c){ return c.data; });
+    var abertas = colheitasAbertas();
     var todas = dados.colheitas.map(function(c){ return c.data; });
     var sel = document.getElementById('colheita'), atualSel = sel.value;
-    sel.innerHTML = futuras.map(function(c){ return '<option value="'+c+'">'+rotuloData(c)+'</option>'; }).join('')
-      || '<option value="">Nenhuma colheita futura</option>';
-    if (futuras.indexOf(atualSel) >= 0) sel.value = atualSel;
+    sel.innerHTML = abertas.map(function(c){ return '<option value="'+c+'">'+esc(rotuloColheita(c))+'</option>'; }).join('')
+      || '<option value="">Nenhuma colheita marcada</option>';
+    // começa pela colheita mais antiga que ainda tem tomate
+    if (abertas.indexOf(atualSel) >= 0) sel.value = atualSel;
 
     var filtro = document.getElementById('filtro'), atual = filtro.value;
     filtro.innerHTML = todas.slice().reverse().map(function(c){ return '<option value="'+c+'">'+rotuloData(c)+'</option>'; }).join('')
       + '<option value="todas">Todas as colheitas</option>';
-    filtro.value = (atual && (atual === 'todas' || todas.indexOf(atual) >= 0)) ? atual : (futuras[0] || todas[todas.length-1] || 'todas');
+    filtro.value = (atual && (atual === 'todas' || todas.indexOf(atual) >= 0)) ? atual : (abertas[0] || todas[todas.length-1] || 'todas');
   }
 
   function limparFormulario(){
@@ -1028,8 +1136,8 @@
   /* ---------- Colheitas ---------- */
   function desenharColheitas(){
     if (!dados) return;
-    var lista = dados.colheitas.filter(function(c){ return verAntigas || c.data >= dados.hoje; });
-    var temAntigas = dados.colheitas.some(function(c){ return c.data < dados.hoje; });
+    var lista = dados.colheitas.filter(function(c){ return verAntigas || aindaTem(c); });
+    var temAntigas = dados.colheitas.some(function(c){ return !aindaTem(c); });
     document.getElementById('ver-antigas').hidden = !temAntigas;
     document.getElementById('ver-antigas').textContent = verAntigas ? 'Esconder colheitas antigas' : 'Mostrar colheitas antigas';
     var html = lista.map(function(c){
@@ -1153,6 +1261,147 @@
     aviso('Pedido de ' + nome + ' cancelado.', 'info', { rotulo: 'Desfazer', fn: function(){ fazer('atualizarPedido', id, 'status', 'Anotado'); } });
   }
 
+  /* ---------- Gastos da estufa ---------- */
+  var gastoEditando = null, notaGasto = null, mesGastos = null, confirmandoApagar = false;
+  ligarSeletor('g-categoria');
+  document.getElementById('g-forma').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    marcar('g-forma', b.classList.contains('sel') ? '' : b.dataset.valor);   // tocar de novo desmarca
+  });
+  document.getElementById('g-data').value = hojeIso();
+
+  function moverMesGastos(n){
+    var r = deIso(mesGastos || hojeIso()); mesGastos = iso(new Date(r.getFullYear(), r.getMonth() + n, 1)); desenharGastos();
+  }
+
+  // Foto ou PDF da nota: a foto é reduzida no aparelho para caber na fila sem internet.
+  function lerNota(input){
+    var f = input.files && input.files[0]; input.value = '';
+    if (!f) return;
+    var previa = document.getElementById('g-nota-previa');
+    if (f.type === 'application/pdf') {
+      if (f.size > 4 * 1024 * 1024) { aviso('PDF muito grande (mais de 4 MB). Tire uma foto da nota.', 'erro'); return; }
+      var r = new FileReader();
+      r.onload = function(){ notaGasto = { tipo: 'application/pdf', base64: String(r.result).split(',')[1], nome: f.name }; mostrarNota(); };
+      r.readAsDataURL(f); return;
+    }
+    if (!/^image\//.test(f.type)) { aviso('A nota precisa ser uma foto ou um PDF.', 'erro'); return; }
+    var img = new Image(), url = URL.createObjectURL(f);
+    img.onload = function(){
+      var lado = 1600, k = Math.min(1, lado / Math.max(img.width, img.height));
+      var c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      var dataUrl = c.toDataURL('image/jpeg', 0.72);
+      URL.revokeObjectURL(url);
+      notaGasto = { tipo: 'image/jpeg', base64: dataUrl.split(',')[1], nome: 'Foto da nota', previa: dataUrl };
+      mostrarNota();
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); aviso('Não consegui abrir essa foto. Tente outra.', 'erro'); };
+    img.src = url;
+  }
+  function mostrarNota(){
+    var p = document.getElementById('g-nota-previa');
+    if (!notaGasto) { p.hidden = true; p.innerHTML = ''; return; }
+    p.hidden = false;
+    p.innerHTML = (notaGasto.previa ? '<img src="' + notaGasto.previa + '" alt="">' : '') + '<span>✓ ' + esc(notaGasto.nome) + '</span>'
+      + '<button type="button" onclick="notaGasto=null;mostrarNota()">tirar</button>';
+  }
+
+  function gastoAtual(){
+    return {
+      descricao: document.getElementById('g-descricao').value.trim(),
+      categoria: valorDe('g-categoria') || 'Outros',
+      valor: Math.round((Number(String(document.getElementById('g-valor').value).replace(',', '.')) || 0) * 100) / 100,
+      data: document.getElementById('g-data').value,
+      forma: valorDe('g-forma'),
+      obs: document.getElementById('g-obs').value.trim()
+    };
+  }
+  function limparGasto(){
+    gastoEditando = null; notaGasto = null; confirmandoApagar = false; mostrarNota();
+    ['g-descricao','g-valor','g-obs'].forEach(function(id){ document.getElementById(id).value = ''; });
+    document.getElementById('g-data').value = hojeIso();
+    marcar('g-categoria', 'Fertilizante'); marcar('g-forma', '');
+    document.getElementById('g-titulo').textContent = 'Novo gasto';
+    document.getElementById('g-salvar').textContent = 'Salvar gasto';
+    document.getElementById('g-edicao').hidden = true;
+    document.getElementById('g-nota-ajuda').textContent = 'A nota vai para a pasta "Tomates da Serra · Notas fiscais" no Google Drive.';
+  }
+  function salvarGasto(){
+    var g = gastoAtual();
+    if (!g.descricao) { aviso('Escreva o que foi comprado.', 'erro'); document.getElementById('g-descricao').focus(); return; }
+    if (!(g.valor > 0)) { aviso('Informe o valor do gasto.', 'erro'); document.getElementById('g-valor').focus(); return; }
+    if (!g.data) { aviso('Escolha a data da compra.', 'erro'); return; }
+    if (notaGasto) g.nota = { tipo: notaGasto.tipo, base64: notaGasto.base64 };
+    if (gastoEditando) { fazer('editarGasto', gastoEditando.id, g); aviso('Gasto atualizado!', 'ok'); }
+    else {
+      g.id = uuid(); var op = fazer('salvarGasto', g);
+      aviso('Gasto salvo!', 'ok', { rotulo: 'Desfazer', fn: function(){
+        if (fila.some(function(x){ return x.id === op.id; })) { fila = fila.filter(function(x){ return x.id !== op.id; }); gravar('fila', fila); montarVista(); redesenhar(); mostrarConexao(); }
+        else fazer('apagarGasto', g.id);
+      } });
+    }
+    mesGastos = g.data.slice(0, 8) + '01';
+    limparGasto(); desenharGastos();
+  }
+  function editarGasto(id){
+    var g = dados.gastos.filter(function(x){ return x.id === id; })[0]; if (!g) return;
+    limparGasto(); gastoEditando = g;
+    document.getElementById('g-descricao').value = g.descricao;
+    document.getElementById('g-valor').value = g.valor;
+    document.getElementById('g-data').value = g.data;
+    document.getElementById('g-obs').value = g.obs;
+    marcar('g-categoria', g.categoria); marcar('g-forma', g.forma);
+    document.getElementById('g-titulo').textContent = 'Editar gasto';
+    document.getElementById('g-salvar').textContent = 'Salvar alterações';
+    document.getElementById('g-edicao').hidden = false;
+    document.getElementById('g-apagar').textContent = 'Apagar gasto';
+    document.getElementById('g-nota-ajuda').textContent = g.nota ? 'Este gasto já tem nota. Uma foto nova é guardada junto, sem apagar a antiga.' : 'A nota vai para a pasta "Tomates da Serra · Notas fiscais" no Google Drive.';
+    document.getElementById('form-gasto').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function apagarGasto(){
+    if (!gastoEditando) return;
+    var b = document.getElementById('g-apagar');
+    if (!confirmandoApagar) { confirmandoApagar = true; b.textContent = 'Toque de novo para apagar'; return; }
+    var id = gastoEditando.id, desc = gastoEditando.descricao;
+    fazer('apagarGasto', id); limparGasto();
+    aviso('Gasto "' + desc + '" apagado. A nota continua na pasta do Drive.', 'info');
+  }
+
+  function desenharGastos(){
+    if (!dados) return;
+    var ini = mesGastos || hojeIso().slice(0, 8) + '01', r = deIso(ini);
+    var fim = iso(new Date(r.getFullYear(), r.getMonth() + 1, 0));
+    document.getElementById('g-mes').textContent = MESES[r.getMonth()].replace(/^./, function(c){ return c.toUpperCase(); }) + ' de ' + r.getFullYear();
+    var lista = dados.gastos.filter(function(g){ return g.data >= ini && g.data <= fim; })
+      .sort(function(a, b){ return a.data < b.data ? 1 : a.data > b.data ? -1 : b.linha - a.linha; });
+    var total = lista.reduce(function(s, g){ return s + g.valor; }, 0);
+    var vendas = dados.pedidos.filter(function(p){ return p.colheita >= ini && p.colheita <= fim && p.status !== 'Cancelado'; })
+      .reduce(function(s, p){ return s + p.valor; }, 0);
+    var inteiro = function(v){ return (v < 0 ? '−' : '') + 'R$ ' + Math.round(Math.abs(v)).toLocaleString('pt-BR'); };
+    document.getElementById('g-resumo').innerHTML = '<div><b>' + inteiro(total) + '</b>gastos</div>'
+      + '<div><b>' + inteiro(vendas) + '</b>vendas</div>'
+      + '<div><b>' + inteiro(vendas - total) + '</b>resultado</div>';
+    var cats = {};
+    lista.forEach(function(g){ cats[g.categoria] = (cats[g.categoria] || 0) + g.valor; });
+    var nomes = Object.keys(cats).sort(function(a, b){ return cats[b] - cats[a]; });
+    document.getElementById('g-categorias').innerHTML = nomes.length > 1 ? '<table class="tabela" style="margin-bottom:12px"><tr><th>Categoria</th><th>Valor</th></tr>'
+      + nomes.map(function(c){ return '<tr><td>' + esc(c) + '</td><td>' + reais(cats[c]) + '</td></tr>'; }).join('') + '</table>' : '';
+    document.getElementById('lista-gastos').innerHTML = lista.map(function(g){
+      var idq = "'" + g.id + "'";
+      return '<div class="card gasto"><div class="topo"><h3>' + esc(g.descricao) + '</h3><span class="valor-g">' + reais(g.valor) + '</span></div>'
+        + '<p>' + dataBR(g.data) + ' · ' + esc(g.categoria) + (g.forma ? ' · ' + esc(g.forma) : '') + '</p>'
+        + (g.obs ? '<p>' + esc(g.obs) + '</p>' : '')
+        + '<div class="etiquetas">' + (g.nota && g.nota !== 'pendente' ? '<span class="bom">Nota no Drive</span>' : '')
+        + (g.nota === 'pendente' || (g.pendente && g.nota) ? '<span class="espera">Nota esperando internet</span>' : (g.pendente ? '<span class="espera">Esperando internet</span>' : '')) + '</div>'
+        + '<div class="secundarias"><button type="button" onclick="editarGasto(' + idq + ')">Editar</button>'
+        + (g.nota && /^https:\/\/(drive|docs)\.google\.com\//.test(g.nota) ? '<a href="' + esc(g.nota) + '" target="_blank" rel="noopener">Ver nota</a>' : '') + '</div></div>';
+    }).join('') || '<div class="vazio">Nenhum gasto neste mês.</div>';
+    var pasta = document.getElementById('g-pasta');
+    pasta.hidden = !(dados.pastaNotas && /^https:\/\/drive\.google\.com\//.test(dados.pastaNotas));
+    if (!pasta.hidden) pasta.href = dados.pastaNotas;
+  }
+
   /* ---------- Relatórios ---------- */
   var rel = { tipo: 'vendas', modo: 'semana', ref: null };
   ligarSeletor('rel-tipo', function(v){ rel.tipo = v; desenharRelatorio(); });
@@ -1194,6 +1443,8 @@
       v.clientes[p.cliente] = (v.clientes[p.cliente] || 0) + p.valor;
       if (p.tipo === 'Entrega') v.entregas++; else v.retiradas++;
     });
+    v.gastos = dados.gastos.filter(function(g){ return g.data >= per.ini && g.data <= per.fim; });
+    v.totalGastos = v.gastos.reduce(function(s, g){ return s + g.valor; }, 0);
     v.colheitas = dados.colheitas.filter(function(c){ return c.data >= per.ini && c.data <= per.fim; }).map(function(c){
       return { data: c.data, caixas: c.caixas, s: situacao(c.data) };
     });
@@ -1204,6 +1455,7 @@
     var h = '<div class="destaque">Faturamento<b>' + reais(v.total) + '</b>' + v.peds.length + ' pedidos</div>'
       + '<div class="grade"><div><b>' + reais(v.recebido) + '</b>recebido</div><div><b>' + reais(v.total - v.recebido) + '</b>a receber</div><div><b>' + reais(ticket) + '</b>ticket médio</div></div>'
       + '<div class="grade"><div><b>' + kg(v.kg) + '</b>vendidos</div><div><b>' + v.entregas + '</b>entregas</div><div><b>' + v.retiradas + '</b>retiradas</div></div>'
+      + '<div class="grade"><div><b>' + reais(v.total) + '</b>vendas</div><div><b>' + reais(v.totalGastos) + '</b>gastos da estufa</div><div><b>' + reais(v.total - v.totalGastos) + '</b>resultado</div></div>'
       + '<h3>Por produto</h3><table class="tabela"><tr><th>Produto</th><th>Qtd.</th><th>Valor</th></tr>'
       + '<tr><td>Bandejas</td><td>' + v.prod.Bandeja.q + '</td><td>' + reais(v.prod.Bandeja.v) + '</td></tr>'
       + '<tr><td>Granel</td><td>' + kg(v.prod.Granel.q) + '</td><td>' + reais(v.prod.Granel.v) + '</td></tr>'
@@ -1232,6 +1484,13 @@
           + '<tr class="total"><td>Total</td><td>' + tc + '</td><td>' + kg(tk) + '</td><td>' + kg(tv) + '</td><td>' + kg(tk - tv) + '</td></tr></table>'
           : '<div class="vazio">Nenhuma colheita neste período.</div>');
   }
+  function htmlGastos(v){
+    if (!v.gastos.length) return '';
+    return '<h3>Gastos da estufa</h3><table class="tabela"><tr><th>Data</th><th>O que comprou</th><th>Valor</th></tr>'
+      + v.gastos.slice().sort(function(a, b){ return a.data < b.data ? -1 : 1; }).map(function(g){
+          return '<tr><td>' + dataBR(g.data) + '</td><td>' + esc(g.descricao) + '<br><small style="color:var(--cinza)">' + esc(g.categoria) + '</small></td><td>' + reais(g.valor) + '</td></tr>';
+        }).join('') + '<tr class="total"><td>Total</td><td></td><td>' + reais(v.totalGastos) + '</td></tr></table>';
+  }
   function htmlPedidos(v){
     if (!v.peds.length) return '';
     return '<h3>Pedidos</h3><table class="tabela"><tr><th>Cliente</th><th>Pedido</th><th>Valor</th><th>Pago</th></tr>'
@@ -1246,7 +1505,7 @@
     var h = '';
     if (rel.tipo === 'vendas') h = htmlVendas(v);
     else if (rel.tipo === 'producao') h = htmlProducao(v);
-    else h = htmlVendas(v) + '<div style="height:10px"></div>' + htmlProducao(v) + htmlPedidos(v);
+    else h = htmlVendas(v) + '<div style="height:10px"></div>' + htmlProducao(v) + htmlPedidos(v) + htmlGastos(v);
     document.getElementById('rel').innerHTML = h;
   }
   function enviarRelatorio(){
@@ -1258,6 +1517,7 @@
       L.push('Recebido: ' + reais(v.recebido) + ' · A receber: ' + reais(v.total - v.recebido));
       L.push('Bandejas: ' + v.prod.Bandeja.q + ' · Granel: ' + kg(v.prod.Granel.q) + ' · Caixas: ' + v.prod.Caixa.q);
       if (v.taxas) L.push('Taxas de entrega: ' + reais(v.taxas));
+      L.push('Gastos da estufa: ' + reais(v.totalGastos) + ' · Resultado: *' + reais(v.total - v.totalGastos) + '*');
       Object.keys(v.formas).sort().forEach(function(f){ L.push(f + ': ' + reais(v.formas[f])); });
       L.push('');
     }
